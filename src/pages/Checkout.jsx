@@ -54,13 +54,6 @@ export default function Checkout() {
 
     setIsProcessing(true);
     
-    // Simulate payment verification delay
-    if (paymentMethod === 'card') {
-      await new Promise(resolve => setTimeout(resolve, 1200)); // Simulating 3D secure
-    } else if (paymentMethod === 'instapay') {
-      await new Promise(resolve => setTimeout(resolve, 700)); // Simulating Instapay deep link verification
-    }
-    
     try {
       const created = await OrderService.createOrder({
         cartItems,

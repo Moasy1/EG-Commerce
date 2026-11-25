@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../../context/AppContext';
 import { AuthService } from '../../services/AuthService';
+import { OnboardingService } from '../../services/OnboardingService';
 import EgLogo from '../common/EgLogo';
 import NotificationCenter from '../common/NotificationCenter';
 
@@ -315,6 +316,7 @@ export default function Header() {
           </button>
 
           <button 
+            data-tour="header-cart-btn"
             onClick={() => setActiveTab('cart')}
             className={`w-8 h-8 rounded-full flex items-center justify-center relative transition-colors ${
               isReels ? 'text-gray-300 hover:text-white hover:bg-white/10' : 'text-gray-600 hover:text-[#d00000] hover:bg-red-50'
@@ -437,7 +439,18 @@ export default function Header() {
                     <span className="material-symbols-outlined text-[18px]">language</span> {isAr ? 'Switch to English' : 'التبديل للعربية'}
                   </button>
 
-                  <button onClick={() => { setActiveTab('settings'); setIsProfileMenuOpen(false); }} className="px-4 py-2 text-xs font-bold hover:bg-gray-50 flex items-center gap-2 text-start border-t border-gray-50 pt-2 mt-1">
+                  <button 
+                    onClick={() => { 
+                      OnboardingService.startTour(user?.id, user?.role, true); 
+                      setIsProfileMenuOpen(false); 
+                    }} 
+                    className="px-4 py-2 text-xs font-bold hover:bg-emerald-50 text-emerald-700 flex items-center gap-2 text-start border-t border-gray-50 pt-2 mt-1"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">explore</span> 
+                    {isAr ? 'جولة إرشادية للمنصة' : 'Start Guided Tour'}
+                  </button>
+
+                  <button onClick={() => { setActiveTab('settings'); setIsProfileMenuOpen(false); }} className="px-4 py-2 text-xs font-bold hover:bg-gray-50 flex items-center gap-2 text-start">
                     <span className="material-symbols-outlined text-[18px]">settings</span> {isAr ? 'الإعدادات' : 'Settings'}
                   </button>
 
@@ -454,17 +467,33 @@ export default function Header() {
               )}
             </div>
           ) : (
-            <button 
-              onClick={() => setIsAuthModalOpen(true)}
-              className={`ms-1 sm:ms-2 px-2.5 sm:px-4 py-2 rounded-full text-[10px] sm:text-xs font-bold transition-all shadow-sm flex items-center gap-1 whitespace-nowrap ${
-                isReels 
-                  ? 'bg-white text-black hover:bg-gray-200' 
-                  : 'bg-[#d00000] text-white hover:bg-red-700'
-              }`}
-            >
-              <span className="material-symbols-outlined text-[16px]">login</span>
-              {isAr ? 'دخول' : 'Login'}
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={() => OnboardingService.startTour('guest', 'guest', true)}
+                className={`p-1.5 sm:px-3 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-bold transition-all border flex items-center gap-1 ${
+                  isReels
+                    ? 'border-white/20 text-gray-300 hover:text-white hover:bg-white/10'
+                    : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                }`}
+                title={isAr ? 'جولة إرشادية سريعة' : 'Guided Tour'}
+              >
+                <span className="material-symbols-outlined text-[16px]">explore</span>
+                <span className="hidden sm:inline">{isAr ? 'جولة إرشادية' : 'Tour'}</span>
+              </button>
+
+              <button 
+                data-tour="auth-btn"
+                onClick={() => setIsAuthModalOpen(true)}
+                className={`ms-1 sm:ms-2 px-2.5 sm:px-4 py-2 rounded-full text-[10px] sm:text-xs font-bold transition-all shadow-sm flex items-center gap-1 whitespace-nowrap ${
+                  isReels 
+                    ? 'bg-white text-black hover:bg-gray-200' 
+                    : 'bg-[#d00000] text-white hover:bg-red-700'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[16px]">login</span>
+                {isAr ? 'دخول' : 'Login'}
+              </button>
+            </div>
           )}
         </div>
       </div>

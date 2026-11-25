@@ -23,10 +23,12 @@ const sharedCommentsFile = path.join(dataDir, 'shared_comments.json');
 const sharedUsersFile = path.join(dataDir, 'registered_users.json');
 const sharedMerchantsFile = path.join(dataDir, 'shared_merchants.json');
 const sharedProductsFile = path.join(dataDir, 'shared_products.json');
+const sharedTelemetryFile = path.join(dataDir, 'telemetry_onboarding.json');
 
 if (!fs.existsSync(sharedUsersFile)) fs.writeFileSync(sharedUsersFile, JSON.stringify({}, null, 2), 'utf-8');
 if (!fs.existsSync(sharedMerchantsFile)) fs.writeFileSync(sharedMerchantsFile, JSON.stringify([], null, 2), 'utf-8');
 if (!fs.existsSync(sharedProductsFile)) fs.writeFileSync(sharedProductsFile, JSON.stringify([], null, 2), 'utf-8');
+if (!fs.existsSync(sharedTelemetryFile)) fs.writeFileSync(sharedTelemetryFile, JSON.stringify([], null, 2), 'utf-8');
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -183,6 +185,14 @@ const server = http.createServer(async (req, res) => {
 
   // 4. Hostinger API: POST /api/upload-video
   if (req.method === 'POST' && pathname === '/api/upload-video') {
+    // Validate authorization header
+    const authHeader = req.headers['authorization'] || '';
+    if (!authHeader && process.env.NODE_ENV === 'production') {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Authentication required for video upload' }));
+      return;
+    }
+
     const rawFilename = req.headers['x-filename'] || 'video.mp4';
     let decodedFilename = 'video.mp4';
     try {
@@ -190,14 +200,44 @@ const server = http.createServer(async (req, res) => {
     } catch(e) {
       decodedFilename = rawFilename;
     }
-    const ext = path.extname(decodedFilename) || '.mp4';
-    const base = path.basename(decodedFilename, ext).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 35);
+
+    const rawExt = path.extname(decodedFilename).toLowerCase();
+    const ALLOWED_EXTS = ['.mp4', '.webm', '.mov', '.mkv'];
+    const ext = ALLOWED_EXTS.includes(rawExt) ? rawExt : '.mp4';
+    const base = path.basename(decodedFilename, ext).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 35) || 'video';
     const filename = `reel-${Date.now()}-${base}${ext}`;
-    const targetPath = path.join(uploadsDir, filename);
+    const targetPath = path.resolve(uploadsDir, filename);
+
+    // Defense-in-depth: Ensure path does not escape uploadsDir
+    if (!targetPath.startsWith(path.resolve(uploadsDir))) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Invalid file target path' }));
+      return;
+    }
+
+    const MAX_UPLOAD_SIZE = 50 * 1024 * 1024; // 50MB limit
+    let totalBytes = 0;
+    let sizeExceeded = false;
 
     const writeStream = fs.createWriteStream(targetPath);
-    req.pipe(writeStream);
+
+    req.on('data', chunk => {
+      totalBytes += chunk.length;
+      if (totalBytes > MAX_UPLOAD_SIZE && !sizeExceeded) {
+        sizeExceeded = true;
+        writeStream.destroy();
+        try { if (fs.existsSync(targetPath)) fs.unlinkSync(targetPath); } catch (e) {}
+        res.writeHead(413, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'File size exceeds 50MB limit' }));
+      }
+    });
+
+    if (!sizeExceeded) {
+      req.pipe(writeStream);
+    }
+
     writeStream.on('finish', () => {
+      if (sizeExceeded) return;
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({
         success: true,
@@ -206,7 +246,9 @@ const server = http.createServer(async (req, res) => {
         storage: 'hostinger-nodejs'
       }));
     });
+
     writeStream.on('error', (err) => {
+      if (sizeExceeded) return;
       res.writeHead(500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: err.message }));
     });
@@ -275,8 +317,15 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/users' || pathname === '/api/auth/users') {
     const usersStore = readJsonFile(sharedUsersFile, {});
     if (req.method === 'GET') {
+      const sanitized = {};
+      for (const [key, val] of Object.entries(usersStore)) {
+        if (val && typeof val === 'object') {
+          const { password, ...safe } = val;
+          sanitized[key] = safe;
+        }
+      }
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify(usersStore));
+      res.end(JSON.stringify(sanitized));
       return;
     }
     if (req.method === 'POST') {
@@ -321,7 +370,7 @@ const server = http.createServer(async (req, res) => {
       };
       writeJsonFile(sharedUsersFile, usersStore);
 
-      // If registering as a merchant, also auto-register in shared_merchants.json
+      // If registering as a merchant, auto-provision full Shopify-grade boutique & starter catalog
       if (userData.role === 'merchant') {
         const merchantsStore = readJsonFile(sharedMerchantsFile, []);
         const merchantName = userData.store_name || userData.name || `${email.split('@')[0]} Store`;
@@ -336,18 +385,123 @@ const server = http.createServer(async (req, res) => {
           handle: `@${slug}`,
           subdomain: `${slug}.egyptian-commerce.com`,
           customDomain: null,
+          customDomainStatus: 'Active (SSL)',
           category: 'Egyptian Fashion & Retail',
           categoryAr: 'أزياء وتجارة مصرية معتمدة',
-          bio: `متجر مصري موثق لـ ${merchantName}`,
+          bio: `🔥 متجر مصري موثق لـ ${merchantName} • تشكيلة أزياء حصرية وشحن سريع لجميع المحافظات`,
           established: '2026',
           rating: 5.0,
           reviewsCount: 1,
           verified: true,
           logo: userData.avatar_url || '/images/brands/dripfit_logo.png',
-          banner: '/images/products/the_sharp_v_yellow_1.webp'
+          banner: '/images/products/the_sharp_v_yellow_1.webp',
+          announcement: '🔥 متجرك الجديد متاح الآن • شحن سريع لجميع المحافظات مع بوسطة ومعاينة قبل الدفع',
+          promoCode: `${slug.toUpperCase().slice(0, 4)}10`,
+          discountPct: 10,
+          themeColor: '#0f172a',
+          whatsapp: '+201000000000',
+          instagram: `@${slug}`,
+          bostaAccount: `BST-EG-${slug.toUpperCase().slice(0, 6)}`,
+          instapayHandle: `${slug}@instapay`,
+          themeConfig: {
+            themeMode: 'luxury_dark',
+            accentColor: '#10b981',
+            fontFamily: 'sans',
+            borderRadius: 'rounded-2xl',
+            heroStyle: 'wide_cinema',
+            heroHeadline: `${merchantName} • تشكيلة حصرية فاخرة`,
+            heroSubheadline: '🔥 أزياء عصرية بخامات قطنية ممتازة وتصاميم متميزة مع شحن لجميع أنحاء الجمهورية',
+            heroCtaText: 'تسوق التشكيلة الآن',
+            productsGridCols: 3,
+            showRatings: true,
+            showStockBadges: true
+          },
+          layoutConfig: {
+            showAnnouncementBar: true,
+            showHeroBanner: true,
+            showTrustBadges: true,
+            showProductsCatalog: true,
+            showCommunityReels: true,
+            showSocialMediaFeed: true,
+            showTestimonials: true,
+            showContactSection: true,
+            showWhatsAppFloat: true,
+            showAboutUsTab: true,
+            trustBadges: [
+              { id: 'b1', icon: 'local_shipping', title: 'شحن سريع لجميع المحافظات', desc: 'توصيل لباب بيتك خلال 24-48 ساعة عبر بوسطة' },
+              { id: 'b2', icon: 'verified', title: 'منتجات أصلية 100%', desc: 'ضمان الجودة العالية والخامات الفاخرة' },
+              { id: 'b3', icon: 'assignment_return', title: 'معاينة عند الاستلام', desc: 'حق الاستبدال والمعاينة قبل الدفع' },
+              { id: 'b4', icon: 'support_agent', title: 'خدمة عملاء فورية', desc: 'دعم سريع ومباشر' }
+            ]
+          }
         };
         const updatedMerchants = [newMerchant, ...merchantsStore.filter(m => m.id !== merchantId && m.slug !== slug)];
         writeJsonFile(sharedMerchantsFile, updatedMerchants);
+
+        // Auto-seed starter products in shared_products.json if not already present
+        const productsStore = readJsonFile(sharedProductsFile, []);
+        const hasProducts = productsStore.some(p => p.merchantId === merchantId || p.merchant_id === merchantId);
+        if (!hasProducts) {
+          const starterSKUs = [
+            {
+              id: `prod-${String(merchantId).slice(0, 8)}-01`,
+              merchantId: merchantId,
+              merchant_id: merchantId,
+              merchantName: merchantName,
+              merchantSlug: slug,
+              storeSlug: slug,
+              title: `${merchantName} Signature Cotton Tee`,
+              titleAr: `تيشيرت قطن مميز • ${merchantName}`,
+              slug: `${slug}-signature-tee`,
+              price: 490,
+              originalPrice: 650,
+              base_price: 490,
+              sale_price: 490,
+              stock: 35,
+              stock_quantity: 35,
+              category: "Men's Fashion",
+              categorySlug: 'men',
+              description: 'تيشيرت صيفي قطني فاخر 100% مع قصة أوفرسايز مريحة مناسبة للارتداء اليومي.',
+              image: '/images/products/the_sharp_v_yellow_1.webp',
+              images: ['/images/products/the_sharp_v_yellow_1.webp', '/images/products/the_sharp_v_yellow_2.webp'],
+              rating: 5.0,
+              reviewsCount: 8,
+              sizes: ['M', 'L', 'XL', '2XL'],
+              colors: ['Yellow', 'Black', 'White'],
+              isSyndicated: true,
+              status: 'active'
+            },
+            {
+              id: `prod-${String(merchantId).slice(0, 8)}-02`,
+              merchantId: merchantId,
+              merchant_id: merchantId,
+              merchantName: merchantName,
+              merchantSlug: slug,
+              storeSlug: slug,
+              title: `${merchantName} Tailored Urban Jacket`,
+              titleAr: `جاكيت أنيق كاجوال • ${merchantName}`,
+              slug: `${slug}-urban-jacket`,
+              price: 890,
+              originalPrice: 1100,
+              base_price: 890,
+              sale_price: 890,
+              stock: 20,
+              stock_quantity: 20,
+              category: "Men's Fashion",
+              categorySlug: 'men',
+              description: 'جاكيت خفيف بتطريز متقن وتصميم عصري يمنحك مظهراً جذاباً في كافة المناسبات.',
+              image: '/images/products/fashion_citrine_blazer_1.webp',
+              images: ['/images/products/fashion_citrine_blazer_1.webp'],
+              rating: 4.9,
+              reviewsCount: 12,
+              sizes: ['M', 'L', 'XL'],
+              colors: ['Navy', 'Black'],
+              isSyndicated: true,
+              status: 'active'
+            }
+          ];
+          writeJsonFile(sharedProductsFile, [...starterSKUs, ...productsStore]);
+        }
       }
 
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -357,6 +511,32 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify({ error: err.message }));
     }
     return;
+  }
+
+  // 7. Onboarding & Stuck User Telemetry Endpoint: POST & GET /api/telemetry/onboarding
+  if (pathname === '/api/telemetry/onboarding') {
+    const telemetryEvents = readJsonFile(sharedTelemetryFile, []);
+    if (req.method === 'GET') {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ success: true, count: telemetryEvents.length, events: telemetryEvents }));
+      return;
+    }
+    if (req.method === 'POST') {
+      try {
+        const event = await parseBody(req);
+        if (event && event.eventType) {
+          const updated = [...telemetryEvents, { ...event, server_received_at: new Date().toISOString() }];
+          if (updated.length > 500) updated.splice(0, updated.length - 500);
+          writeJsonFile(sharedTelemetryFile, updated);
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ success: true }));
+      } catch (err) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+      }
+      return;
+    }
   }
 
   if (req.method === 'POST' && pathname === '/api/auth/login') {
@@ -444,6 +624,16 @@ const server = http.createServer(async (req, res) => {
 
   // 6.5 Hostinger API: POST /api/commerce/admin-reset-password or /api/admin-reset-password
   if (req.method === 'POST' && (pathname === '/api/commerce/admin-reset-password' || pathname === '/api/admin-reset-password')) {
+    const authHeader = req.headers['authorization'] || req.headers['x-admin-token'] || '';
+    const adminToken = authHeader.replace(/^Bearer\s+/i, '').trim();
+    const expectedSecret = process.env.ADMIN_API_SECRET;
+
+    if (!expectedSecret || adminToken !== expectedSecret) {
+      res.writeHead(401, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ error: 'Unauthorized: Valid administrative credentials required' }));
+      return;
+    }
+
     const body = await parseBody(req);
     const { userId, newPassword, email } = body || {};
 
@@ -532,6 +722,18 @@ const server = http.createServer(async (req, res) => {
     candidateFile = path.join(uploadsDir, videoFile);
   } else if (!fs.existsSync(candidateFile) && fs.existsSync(path.join(rootDir, 'public', pathname))) {
     candidateFile = path.join(rootDir, 'public', pathname);
+  }
+
+  // Path traversal prevention: Verify target is strictly within authorized directories
+  const resolvedCandidate = path.resolve(candidateFile);
+  const isAuthorized = resolvedCandidate.startsWith(path.resolve(distDir)) ||
+                       resolvedCandidate.startsWith(path.resolve(uploadsDir)) ||
+                       resolvedCandidate.startsWith(path.resolve(rootDir, 'public'));
+
+  if (!isAuthorized) {
+    res.writeHead(403, { 'Content-Type': 'text/plain' });
+    res.end('Forbidden');
+    return;
   }
 
   if (fs.existsSync(candidateFile) && fs.statSync(candidateFile).isFile()) {

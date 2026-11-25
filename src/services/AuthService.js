@@ -345,14 +345,19 @@ export const AuthService = {
 
   async signInWithEmail(email, password) {
     const cleanEmail = (email || '').trim().toLowerCase();
+    const cleanPassword = (password || '').trim();
+
     if (!cleanEmail) {
       throw new Error('يرجى إدخال البريد الإلكتروني.');
+    }
+    if (!cleanPassword || cleanPassword.length < 6) {
+      throw new Error('يرجى إدخال كلمة مرور صحيحة (6 أحرف على الأقل).');
     }
 
     // 1. Check local persistent registered accounts registry first (instant login)
     const registeredAccount = getRegisteredAccounts()[cleanEmail];
     if (registeredAccount) {
-      if (registeredAccount.password && password && registeredAccount.password !== password) {
+      if (!registeredAccount.password || registeredAccount.password !== cleanPassword) {
         throw new Error('كلمة المرور غير صحيحة. يرجى التأكد من كلمة المرور المدخلة.');
       }
       localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(registeredAccount));
@@ -366,7 +371,7 @@ export const AuthService = {
       const inputPrefix = cleanEmail.split('@')[0];
 
       if (cleanEmail === demo.email || cleanEmail === legacyEmail || inputPrefix === demoPrefix) {
-        if (demo.password && password && demo.password !== password) {
+        if (!demo.password || demo.password !== cleanPassword) {
           throw new Error('كلمة المرور غير صحيحة. يرجى التأكد من كلمة المرور المدخلة.');
         }
         const sessionUser = {
@@ -665,7 +670,8 @@ export const AuthService = {
       console.warn('[AuthService] ⚠️ Backend unreachable during register:', apiErr?.message);
     }
 
-    // ─── If merchant, AWAIT merchant record write ───
+    // ─── If merchant, AWAIT merchant record write & seed boutique storefront ───
+    let provisionedMerchant = null;
     if (sanitizedRole === 'merchant') {
       const newMerchantRecord = {
         id: assignedMerchantId,
@@ -676,16 +682,57 @@ export const AuthService = {
         handle: `@${storeSlug}`,
         subdomain: `${storeSlug}.egyptian-commerce.com`,
         customDomain: null,
+        customDomainStatus: 'Active (SSL)',
         category: 'Egyptian Fashion & Retail',
         categoryAr: 'أزياء وتجارة مصرية معتمدة',
-        bio: `متجر مصري موثق لـ ${defaultName}`,
+        bio: `🔥 متجر مصري موثق لـ ${defaultName} • تشكيلة أزياء حصرية وشحن سريع لجميع المحافظات`,
         established: '2026',
         rating: 5.0,
         reviewsCount: 1,
         verified: true,
         logo: avatarUrl,
-        banner: '/images/products/the_sharp_v_yellow_1.webp'
+        banner: '/images/products/the_sharp_v_yellow_1.webp',
+        announcement: '🔥 متجرك الجديد متاح الآن • شحن سريع لجميع المحافظات مع بوسطة ومعاينة قبل الدفع',
+        promoCode: `${storeSlug.toUpperCase().slice(0, 4)}10`,
+        discountPct: 10,
+        themeColor: '#0f172a',
+        whatsapp: '+201000000000',
+        instagram: `@${storeSlug}`,
+        bostaAccount: `BST-EG-${storeSlug.toUpperCase().slice(0, 6)}`,
+        instapayHandle: `${storeSlug}@instapay`,
+        themeConfig: {
+          themeMode: 'luxury_dark',
+          accentColor: '#10b981',
+          fontFamily: 'sans',
+          borderRadius: 'rounded-2xl',
+          heroStyle: 'wide_cinema',
+          heroHeadline: `${defaultName} • تشكيلة حصرية فاخرة`,
+          heroSubheadline: '🔥 أزياء عصرية بخامات قطنية ممتازة وتصاميم متميزة مع شحن لجميع أنحاء الجمهورية',
+          heroCtaText: 'تسوق التشكيلة الآن',
+          productsGridCols: 3,
+          showRatings: true,
+          showStockBadges: true
+        },
+        layoutConfig: {
+          showAnnouncementBar: true,
+          showHeroBanner: true,
+          showTrustBadges: true,
+          showProductsCatalog: true,
+          showCommunityReels: true,
+          showSocialMediaFeed: true,
+          showTestimonials: true,
+          showContactSection: true,
+          showWhatsAppFloat: true,
+          showAboutUsTab: true,
+          trustBadges: [
+            { id: 'b1', icon: 'local_shipping', title: 'شحن سريع لجميع المحافظات', desc: 'توصيل لباب بيتك خلال 24-48 ساعة عبر بوسطة' },
+            { id: 'b2', icon: 'verified', title: 'منتجات أصلية 100%', desc: 'ضمان الجودة العالية والخامات الفاخرة' },
+            { id: 'b3', icon: 'assignment_return', title: 'معاينة عند الاستلام', desc: 'حق الاستبدال والمعاينة قبل الدفع' },
+            { id: 'b4', icon: 'support_agent', title: 'خدمة عملاء فورية', desc: 'دعم سريع ومباشر عبر واتساب' }
+          ]
+        }
       };
+      provisionedMerchant = newMerchantRecord;
 
       // Always save to localStorage
       try {
@@ -694,6 +741,87 @@ export const AuthService = {
         customMerchants = [newMerchantRecord, ...customMerchants.filter(m => m.id !== assignedMerchantId && m.slug !== storeSlug)];
         localStorage.setItem('eg_custom_merchants', JSON.stringify(customMerchants));
       } catch (e) {}
+
+      // Auto-seed 2 starter boutique products so the new store has an immediate live catalog
+      const starterProducts = [
+        {
+          id: `prod-${assignedMerchantId.slice(0, 8)}-01`,
+          merchantId: assignedMerchantId,
+          merchant_id: assignedMerchantId,
+          merchantName: defaultName,
+          merchantSlug: storeSlug,
+          storeSlug: storeSlug,
+          title: `${defaultName} Signature Cotton Tee`,
+          titleAr: `تيشيرت قطن مميز • ${defaultName}`,
+          slug: `${storeSlug}-signature-tee`,
+          price: 490,
+          originalPrice: 650,
+          base_price: 490,
+          sale_price: 490,
+          stock: 35,
+          stock_quantity: 35,
+          category: "Men's Fashion",
+          categorySlug: 'men',
+          description: 'تيشيرت صيفي قطني فاخر 100% مع قصة أوفرسايز مريحة مناسبة للارتداء اليومي.',
+          image: '/images/products/the_sharp_v_yellow_1.webp',
+          images: ['/images/products/the_sharp_v_yellow_1.webp', '/images/products/the_sharp_v_yellow_2.webp'],
+          rating: 5.0,
+          reviewsCount: 8,
+          sizes: ['M', 'L', 'XL', '2XL'],
+          colors: ['Yellow', 'Black', 'White'],
+          isSyndicated: true,
+          status: 'active'
+        },
+        {
+          id: `prod-${assignedMerchantId.slice(0, 8)}-02`,
+          merchantId: assignedMerchantId,
+          merchant_id: assignedMerchantId,
+          merchantName: defaultName,
+          merchantSlug: storeSlug,
+          storeSlug: storeSlug,
+          title: `${defaultName} Tailored Urban Jacket`,
+          titleAr: `جاكيت أنيق كاجوال • ${defaultName}`,
+          slug: `${storeSlug}-urban-jacket`,
+          price: 890,
+          originalPrice: 1100,
+          base_price: 890,
+          sale_price: 890,
+          stock: 20,
+          stock_quantity: 20,
+          category: "Men's Fashion",
+          categorySlug: 'men',
+          description: 'جاكيت خفيف بتطريز متقن وتصميم عصري يمنحك مظهراً جذاباً في كافة المناسبات.',
+          image: '/images/products/fashion_citrine_blazer_1.webp',
+          images: ['/images/products/fashion_citrine_blazer_1.webp'],
+          rating: 4.9,
+          reviewsCount: 12,
+          sizes: ['M', 'L', 'XL'],
+          colors: ['Navy', 'Black'],
+          isSyndicated: true,
+          status: 'active'
+        }
+      ];
+
+      // Save starter products locally
+      try {
+        const rawProds = localStorage.getItem('eg_custom_products');
+        let customProds = rawProds ? JSON.parse(rawProds) : [];
+        starterProducts.forEach(sp => {
+          if (!customProds.some(p => p.id === sp.id || p.slug === sp.slug)) {
+            customProds.push(sp);
+          }
+        });
+        localStorage.setItem('eg_custom_products', JSON.stringify(customProds));
+      } catch (e) {}
+
+      // Dispatch products to backend asynchronously
+      starterProducts.forEach(sp => {
+        apiConfig.safeFetchJson('/api/products', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(sp)
+        }, 3000).catch(() => {});
+      });
 
       // AWAIT merchant backend write (critical for cross-device marketplace visibility)
       try {
@@ -752,7 +880,13 @@ export const AuthService = {
       }
     } catch (e) {}
 
-    return { user: newRegisteredUser, backendSaved };
+    return { 
+      user: newRegisteredUser, 
+      merchant: provisionedMerchant, 
+      storeSlug, 
+      subdomain: provisionedMerchant?.subdomain, 
+      backendSaved 
+    };
   },
 
   async getCreators() {

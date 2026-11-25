@@ -1,30 +1,32 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, Suspense, lazy } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import Header from './components/layout/Header';
 import BottomNav from './components/layout/BottomNav';
 import QuickBuyDrawer from './components/common/QuickBuyDrawer';
 import ErrorBoundary from './components/common/ErrorBoundary';
 
-import DiscoverReels from './pages/DiscoverReels';
-import Marketplace from './pages/Marketplace';
-import CategoryPage from './pages/CategoryPage';
-import ProductDetail from './pages/ProductDetail';
-import UnifiedCart from './pages/UnifiedCart';
-import Checkout from './pages/Checkout';
-import OrderTracking from './pages/OrderTracking';
-import RewardsHub from './pages/RewardsHub';
-import CreatorStudio from './pages/CreatorStudio';
-import MerchantCampaign from './pages/MerchantCampaign';
-import ProfileCloset from './pages/ProfileCloset';
-import SocialProfile from './pages/SocialProfile';
-import MerchantStorefront from './pages/MerchantStorefront';
-import MerchantDashboard from './pages/MerchantDashboard';
-import ScreenShowcase from './pages/ScreenShowcase';
-import AddProductStudio from './pages/AddProductStudio';
-import AdminDashboard from './pages/AdminDashboard';
-import DeliveryDashboard from './pages/DeliveryDashboard';
-import Settings from './pages/Settings';
+// Route-level code-splitting: lazy-load screen components to optimize bundle performance
+const DiscoverReels = lazy(() => import('./pages/DiscoverReels'));
+const Marketplace = lazy(() => import('./pages/Marketplace'));
+const CategoryPage = lazy(() => import('./pages/CategoryPage'));
+const ProductDetail = lazy(() => import('./pages/ProductDetail'));
+const UnifiedCart = lazy(() => import('./pages/UnifiedCart'));
+const Checkout = lazy(() => import('./pages/Checkout'));
+const OrderTracking = lazy(() => import('./pages/OrderTracking'));
+const RewardsHub = lazy(() => import('./pages/RewardsHub'));
+const CreatorStudio = lazy(() => import('./pages/CreatorStudio'));
+const MerchantCampaign = lazy(() => import('./pages/MerchantCampaign'));
+const ProfileCloset = lazy(() => import('./pages/ProfileCloset'));
+const SocialProfile = lazy(() => import('./pages/SocialProfile'));
+const MerchantStorefront = lazy(() => import('./pages/MerchantStorefront'));
+const MerchantDashboard = lazy(() => import('./pages/MerchantDashboard'));
+const ScreenShowcase = lazy(() => import('./pages/ScreenShowcase'));
+const AddProductStudio = lazy(() => import('./pages/AddProductStudio'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const DeliveryDashboard = lazy(() => import('./pages/DeliveryDashboard'));
+const Settings = lazy(() => import('./pages/Settings'));
 import AuthModal from './components/AuthModal';
+import OnboardingTour from './components/common/OnboardingTour';
 import { AuthService } from './services/AuthService';
 
 function ProtectedRoute({ requiredRole, title, description, children }) {
@@ -167,13 +169,20 @@ function MainContent() {
         <main className="flex-1 flex flex-col w-full min-h-0">
           <div key={activeTab} className="w-full flex-1 flex flex-col animate-page-enter">
             <ErrorBoundary key={activeTab} onReset={() => setActiveTab('storefront')}>
-              {renderSubdomainScreen()}
+              <Suspense fallback={
+                <div className="min-h-[50vh] flex items-center justify-center">
+                  <div className="w-8 h-8 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div>
+                </div>
+              }>
+                {renderSubdomainScreen()}
+              </Suspense>
             </ErrorBoundary>
           </div>
         </main>
 
         <AuthModal />
         <QuickBuyDrawer />
+        <OnboardingTour />
       </div>
     );
   }
@@ -293,13 +302,20 @@ function MainContent() {
           className={`w-full flex-1 flex flex-col ${activeTab === 'reels' ? 'h-full' : 'animate-page-enter'}`}
         >
           <ErrorBoundary key={activeTab} onReset={() => setActiveTab('reels')}>
-            {renderActiveScreen()}
+            <Suspense fallback={
+              <div className="min-h-[50vh] flex items-center justify-center">
+                <div className="w-8 h-8 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div>
+              </div>
+            }>
+              {renderActiveScreen()}
+            </Suspense>
           </ErrorBoundary>
         </div>
       </main>
 
       <AuthModal />
       <QuickBuyDrawer />
+      <OnboardingTour />
       
       {/* Mobile-only bottom navigation bar */}
       <div className="md:hidden">

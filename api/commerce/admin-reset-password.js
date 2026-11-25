@@ -14,6 +14,14 @@ export default async function handler(request, response) {
   if (!requireMethod(request, response, ['POST'])) return;
 
   try {
+    const authHeader = request.headers['authorization'] || request.headers['x-admin-token'] || '';
+    const adminToken = authHeader.replace(/^Bearer\s+/i, '').trim();
+    const expectedSecret = process.env.ADMIN_API_SECRET;
+
+    if (!expectedSecret || adminToken !== expectedSecret) {
+      return sendError(response, 401, 'Unauthorized: Valid administrative credentials required');
+    }
+
     const body = await readJsonBody(request);
     const { userId, newPassword } = body;
 

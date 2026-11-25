@@ -28,30 +28,46 @@ function normalizeLegacyOrderPayload(payloadOrCartItems, rest = []) {
   };
 }
 
+const CANONICAL_MERCHANT_UUIDS = {
+  'm-01': '171842bd-daed-40ef-853f-917eab2ed437', // Drip Fit
+  'm-02': '14100000-0000-4000-8000-000000000001', // One Four One
+  'm-03': '40000000-0000-4000-8000-000000000002', // 4U Store
+  'm-04': '50000000-0000-4000-8000-000000000004', // Snugs
+  'm-05': '60000000-0000-4000-8000-000000000005', // Rakan
+  'm-06': '70000000-0000-4000-8000-000000000006', // Vermelle
+  'm-07': '80000000-0000-4000-8000-000000000007', // Liminal
+  'm-08': '90000000-0000-4000-8000-000000000008'  // JK Perfumes
+};
+
+function resolveMerchantUuid(merchantId) {
+  if (isUuid(merchantId)) return merchantId;
+  return CANONICAL_MERCHANT_UUIDS[merchantId] || '171842bd-daed-40ef-853f-917eab2ed437';
+}
+
 function getPaymentDetails(paymentMethodRaw) {
   if (paymentMethodRaw === 'instapay') {
     return {
-      paymentMethod: `InstaPay (تم التحقق • Ref: ${Math.floor(10000 + Math.random() * 90000)})`,
-      paymentStatus: 'paid'
+      paymentMethod: 'InstaPay (تحويل بنكي لحظي • بانتظار التحقق)',
+      paymentStatus: 'pending_verification'
     };
   }
 
   if (paymentMethodRaw === 'card') {
     return {
-      paymentMethod: 'بطاقة بنكية • فيزا / ميزة (Visa/Meeza)',
-      paymentStatus: 'paid'
+      paymentMethod: 'بطاقة بنكية • فيزا / ميزة (Online Card)',
+      paymentStatus: 'pending_payment'
     };
   }
 
   if (paymentMethodRaw === 'vodafone') {
     return {
-      paymentMethod: 'E-Wallets • Vodafone Cash / Orange / Etisalat',
-      paymentStatus: 'paid'
+      paymentMethod: 'محفظة إلكترونية • فودافون كاش / أورنج / إتصالات',
+      paymentStatus: 'pending_verification'
     };
   }
 
   return {
-    paymentMethod: 'الدفع عند الاستلام (COD)',
+    paymentMethod: 'الدفع عند الاستلام نقداً للمندوب (COD)',
     paymentStatus: 'pending_cod'
   };
 }
@@ -186,16 +202,21 @@ export async function persistOrdersBestEffort(orders) {
     const dbOrderId = data?.id;
     order.databaseId = dbOrderId;
 
-    const uuidItems = order.items.filter(item => isUuid(item.productId) && isUuid(order.merchantId));
-    if (dbOrderId && uuidItems.length > 0) {
-      await supabase.from('order_items').insert(uuidItems.map(item => ({
-        order_id: dbOrderId,
-        product_id: item.productId,
-        merchant_id: order.merchantId,
-        quantity: item.quantity,
-        unit_price: item.price,
-        status: 'pending'
-      })));
+    const resolvedMerchantId = resolveMerchantUuid(order.merchantId);
+    const orderItemsRows = order.items.map(item => ({
+      order_id: dbOrderId,
+      product_id: isUuid(item.productId) ? item.productId : null,
+      merchant_id: resolvedMerchantId,
+      quantity: Number(item.quantity) || 1,
+      unit_price: Number(item.price) || 0,
+      status: 'pending'
+    }));
+
+    if (dbOrderId && orderItemsRows.length > 0) {
+      const { error: itemsErr } = await supabase.from('order_items').insert(orderItemsRows);
+      if (itemsErr) {
+        console.error('[OrderEngine] Failed to insert order_items:', itemsErr.message);
+      }
     }
 
     results.push({ displayId: order.id, databaseId: dbOrderId, persisted: true });

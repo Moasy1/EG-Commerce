@@ -245,6 +245,7 @@ export default function MerchantDashboard() {
             </button>
 
             <button
+              data-tour="storefront-link"
               onClick={() => navigateToStorefront(currentMerchant?.id || '171842bd-daed-40ef-853f-917eab2ed437')}
               className="hidden md:flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface border border-surface-container-high text-xs font-bold transition-all shadow-xs"
             >

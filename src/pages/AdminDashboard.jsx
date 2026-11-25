@@ -5,13 +5,18 @@ import { OrderService } from '../services/OrderService';
 import InvoiceModal from '../components/common/InvoiceModal';
 import { printOrderInvoice } from '../utils/invoiceGenerator';
 import AlgorithmManagerTab from '../components/admin/AlgorithmManagerTab';
+import { OnboardingService } from '../services/OnboardingService';
 
 export default function AdminDashboard() {
   const { language, user, setIsAuthModalOpen, setActiveTab: setAppTab, orders: appOrders, updateOrderStatus: updateAppOrderStatus } = useApp();
   const isAr = language === 'ar';
   
-  // Superadmin Tabs: overview | stores | creators | users | catalog
+  // Superadmin Tabs: overview | stores | creators | users | catalog | telemetry
   const [activeTab, setActiveTab] = useState('overview');
+  const [telemetryData, setTelemetryData] = useState(() => OnboardingService.getTelemetrySummary());
+  const refreshTelemetry = () => {
+    setTelemetryData(OnboardingService.getTelemetrySummary());
+  };
   const [stats, setStats] = useState(null);
   const [stores, setStores] = useState([]);
   const [creators, setCreators] = useState([]);
@@ -398,7 +403,8 @@ export default function AdminDashboard() {
           { id: 'creators', icon: 'verified', label: isAr ? 'المبدعين والمسوقين' : 'Creators & Affiliates', count: creators.length },
           { id: 'users', icon: 'manage_accounts', label: isAr ? 'المستخدمين وتعيين الصلاحيات' : 'Users & Roles', count: users.length },
           { id: 'catalog', icon: 'inventory_2', label: isAr ? 'المنتجات والعناصر التجريبية' : 'Demo Catalog & Items', count: catalogItems.length },
-          { id: 'algorithm', icon: 'neurology', label: isAr ? 'محرك الخوارزمية وتوزيع الفيد' : 'Algorithm Engine & Feed', count: 'Live' }
+          { id: 'algorithm', icon: 'neurology', label: isAr ? 'محرك الخوارزمية وتوزيع الفيد' : 'Algorithm Engine & Feed', count: 'Live' },
+          { id: 'telemetry', icon: 'troubleshoot', label: isAr ? 'تتبع المتعثرين والـ Onboarding' : 'Onboarding & Stuck Tracker', count: telemetryData.stuckIncidents > 0 ? `${telemetryData.stuckIncidents} ⚠️` : 'Live' }
         ].map(tab => {
           const isActive = activeTab === tab.id;
           return (
@@ -1485,6 +1491,260 @@ export default function AdminDashboard() {
           creators={creators}
           catalogItems={catalogItems}
         />
+      )}
+
+      {/* ========================================================================= */}
+      {/* 7. ONBOARDING & STUCK-USER TELEMETRY TRACKER TAB */}
+      {/* ========================================================================= */}
+      {activeTab === 'telemetry' && (
+        <div className="space-y-6 animate-fade-in" data-tour="admin-telemetry">
+          {/* Header Banner */}
+          <div className="p-6 rounded-3xl bg-slate-900 text-white flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xl">
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                  Telemetry Engine Active
+                </span>
+                <span className="text-xs text-slate-400 font-mono">Dwell Threshold: 35s</span>
+              </div>
+              <h2 className="text-xl font-bold">
+                {isAr ? 'نظام تتبع مسارات المستخدمين والمتعثرين (Onboarding Telemetry)' : 'User Onboarding & Stuck Telemetry Cockpit'}
+              </h2>
+              <p className="text-xs text-slate-400 mt-1 max-w-xl">
+                {isAr 
+                  ? 'رصد فوري لكافة المستخدمين (تجار، مشترين، صناع محتوى، زوار) لتحديد أي خطوة يتعثرون فيها والتدخل التلقائي بالإرشادات الذكية.'
+                  : 'Real-time telemetry tracking user progression across all role onboarding funnels with automated stuck-state detection and assistance.'
+                }
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={refreshTelemetry}
+                className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-all flex items-center gap-1.5"
+              >
+                <span className="material-symbols-outlined text-sm">refresh</span>
+                <span>{isAr ? 'تحديث السجل' : 'Refresh'}</span>
+              </button>
+              <button
+                onClick={() => {
+                  OnboardingService.startTour(user?.id || 'admin', 'merchant', true);
+                  showToast(isAr ? 'تم تشغيل جولة التاجر التجريبية' : 'Merchant test tour launched');
+                }}
+                className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all flex items-center gap-1"
+              >
+                <span className="material-symbols-outlined text-sm">storefront</span>
+                <span>{isAr ? 'اختبار جولة التاجر' : 'Test Merchant Tour'}</span>
+              </button>
+              <button
+                onClick={() => {
+                  OnboardingService.startTour(user?.id || 'admin', 'creator', true);
+                  showToast(isAr ? 'تم تشغيل جولة صانع المحتوى التجريبية' : 'Creator test tour launched');
+                }}
+                className="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-all flex items-center gap-1"
+              >
+                <span className="material-symbols-outlined text-sm">video_camera_front</span>
+                <span>{isAr ? 'اختبار جولة المبدع' : 'Test Creator Tour'}</span>
+              </button>
+              <button
+                onClick={() => {
+                  OnboardingService.startTour(user?.id || 'admin', 'buyer', true);
+                  showToast(isAr ? 'تم تشغيل جولة المشتري التجريبية' : 'Buyer test tour launched');
+                }}
+                className="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all flex items-center gap-1"
+              >
+                <span className="material-symbols-outlined text-sm">shopping_bag</span>
+                <span>{isAr ? 'اختبار جولة المتسوق' : 'Test Buyer Tour'}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 4 Key Metrics Cards */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="bg-white p-5 rounded-3xl border border-gray-100 shadow-xs">
+              <span className="text-[11px] font-bold text-gray-500 block mb-1">
+                {isAr ? 'إجمالي الجولات المبدوءة' : 'Tours Started'}
+              </span>
+              <div className="flex items-baseline gap-2">
+                <span className="text-2xl font-black text-slate-900 font-mono">
+                  {telemetryData.totalStarted}
+                </span>
+                <span className="text-[10px] text-blue-600 font-bold bg-blue-50 px-1.5 py-0.5 rounded">All Roles</span>
+              </div>
+            </div>
+
+            <div className="bg-white p-5 rounded-3xl border border-gray-100 shadow-xs">
+              <span className="text-[11px] font-bold text-gray-500 block mb-1">
+                {isAr ? 'الجولات المكتملة بنجاح' : 'Tours Completed'}
+              </span>
+              <div className="flex items-baseline gap-2">
+                <span className="text-2xl font-black text-emerald-600 font-mono">
+                  {telemetryData.totalCompleted}
+                </span>
+                <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded">
+                  {telemetryData.completionRate}
+                </span>
+              </div>
+            </div>
+
+            <div className="bg-white p-5 rounded-3xl border border-amber-200/80 shadow-xs bg-gradient-to-br from-white to-amber-50/30">
+              <span className="text-[11px] font-bold text-amber-800 block mb-1 flex items-center gap-1">
+                <span className="material-symbols-outlined text-amber-600 text-sm">warning</span>
+                {isAr ? 'حالات التعثر المرصودة' : 'Stuck Incidents'}
+              </span>
+              <div className="flex items-baseline gap-2">
+                <span className="text-2xl font-black text-amber-600 font-mono">
+                  {telemetryData.stuckIncidents}
+                </span>
+                <span className="text-[10px] text-amber-800 font-bold bg-amber-100 px-1.5 py-0.5 rounded">
+                  {isAr ? 'تم التدخل التلقائي' : 'Auto-Assisted'}
+                </span>
+              </div>
+            </div>
+
+            <div className="bg-white p-5 rounded-3xl border border-gray-100 shadow-xs">
+              <span className="text-[11px] font-bold text-gray-500 block mb-1">
+                {isAr ? 'حالات التخطي أو الخروج' : 'Tours Skipped'}
+              </span>
+              <div className="flex items-baseline gap-2">
+                <span className="text-2xl font-black text-rose-500 font-mono">
+                  {telemetryData.totalSkipped}
+                </span>
+                <span className="text-[10px] text-rose-600 font-bold bg-rose-50 px-1.5 py-0.5 rounded">Drop-offs</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Breakdown: Stuck Incidents by Role & Drop-off Funnel */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Stuck Incidents by Role */}
+            <div className="bg-white p-5 rounded-3xl border border-gray-100 shadow-xs">
+              <h3 className="font-bold text-sm text-slate-900 mb-3 flex items-center gap-2">
+                <span className="material-symbols-outlined text-amber-500 text-lg">pie_chart</span>
+                <span>{isAr ? 'توزيع حالات التعثر حسب نوع الحساب' : 'Stuck Incidents by User Role'}</span>
+              </h3>
+              <div className="space-y-2.5">
+                {[
+                  { role: 'merchant', label: isAr ? 'التجار (Merchants)' : 'Merchants', color: 'bg-emerald-500' },
+                  { role: 'creator', label: isAr ? 'صناع المحتوى (Creators)' : 'Creators', color: 'bg-purple-500' },
+                  { role: 'buyer', label: isAr ? 'المتسوقين (Buyers)' : 'Shoppers', color: 'bg-blue-500' },
+                  { role: 'guest', label: isAr ? 'الزوار غير المسجلين (Guests)' : 'Guests', color: 'bg-slate-500' }
+                ].map(r => {
+                  const count = telemetryData.stuckByRole?.[r.role] || 0;
+                  const total = telemetryData.stuckIncidents || 1;
+                  const pct = Math.round((count / total) * 100);
+                  return (
+                    <div key={r.role} className="flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-2">
+                        <span className={`w-2 h-2 rounded-full ${r.color}`} />
+                        <span className="font-medium text-slate-700">{r.label}</span>
+                      </div>
+                      <div className="flex items-center gap-2 font-mono">
+                        <span className="text-slate-900 font-bold">{count}</span>
+                        <span className="text-gray-400 text-[10px]">({pct}%)</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Drop-off / Friction Hotspots */}
+            <div className="bg-white p-5 rounded-3xl border border-gray-100 shadow-xs">
+              <h3 className="font-bold text-sm text-slate-900 mb-3 flex items-center gap-2">
+                <span className="material-symbols-outlined text-rose-500 text-lg">filter_alt</span>
+                <span>{isAr ? 'نقاط الخروج والتعثر (Friction Hotspots)' : 'Drop-off & Friction Hotspots'}</span>
+              </h3>
+              <div className="space-y-2">
+                {Object.keys(telemetryData.dropOffsByStep || {}).length === 0 ? (
+                  <p className="text-xs text-gray-400 py-3 text-center">
+                    {isAr ? 'لا توجد نقاط خروج متعثرة مسجلة حتى الآن' : 'No friction drop-offs recorded yet'}
+                  </p>
+                ) : (
+                  Object.entries(telemetryData.dropOffsByStep).map(([stepKey, count]) => (
+                    <div key={stepKey} className="flex items-center justify-between text-xs p-2 rounded-xl bg-gray-50">
+                      <span className="font-mono text-slate-700 font-medium">{stepKey}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold text-[10px] font-mono">
+                        {count} {isAr ? 'حالات' : 'drop-offs'}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Recent Telemetry Stream */}
+          <div className="bg-white rounded-3xl border border-gray-100 shadow-xs overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+              <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
+                <span className="material-symbols-outlined text-slate-700 text-lg">history</span>
+                <span>{isAr ? 'سجل الأحداث اللحظي (Recent Telemetry Stream)' : 'Recent Live Telemetry Stream'}</span>
+              </h3>
+              <span className="text-xs text-gray-400 font-mono">
+                {telemetryData.totalEvents} events logged
+              </span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-start text-xs">
+                <thead className="bg-gray-50/70 text-gray-500 font-semibold uppercase text-[10px]">
+                  <tr>
+                    <th className="px-4 py-3 text-start">{isAr ? 'الوقت' : 'Timestamp'}</th>
+                    <th className="px-4 py-3 text-start">{isAr ? 'نوع الحساب' : 'Role'}</th>
+                    <th className="px-4 py-3 text-start">{isAr ? 'نوع الحدث' : 'Event Type'}</th>
+                    <th className="px-4 py-3 text-start">{isAr ? 'الخطوة' : 'Step ID'}</th>
+                    <th className="px-4 py-3 text-start">{isAr ? 'حالة التعثر' : 'Stuck Status'}</th>
+                    <th className="px-4 py-3 text-start">{isAr ? 'السبب' : 'Reason / Dwell'}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {(telemetryData.recentEvents || []).map((ev, idx) => (
+                    <tr key={idx} className="hover:bg-gray-50/50 transition-colors">
+                      <td className="px-4 py-3 font-mono text-[11px] text-gray-500">
+                        {new Date(ev.timestamp).toLocaleTimeString()}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 uppercase">
+                          {ev.role || 'guest'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          ev.eventType === 'tour_completed'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : ev.eventType === 'stuck_detected'
+                            ? 'bg-amber-100 text-amber-800 animate-pulse'
+                            : ev.eventType === 'tour_skipped'
+                            ? 'bg-rose-100 text-rose-800'
+                            : 'bg-blue-100 text-blue-800'
+                        }`}>
+                          {ev.eventType}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 font-mono text-slate-700">
+                        {ev.stepId || `Step ${ev.stepIndex ?? 0}`}
+                      </td>
+                      <td className="px-4 py-3">
+                        {ev.isStuck ? (
+                          <span className="text-amber-600 font-bold flex items-center gap-1">
+                            <span className="material-symbols-outlined text-xs">warning</span>
+                            <span>STUCK</span>
+                          </span>
+                        ) : (
+                          <span className="text-emerald-600 font-medium">OK</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-gray-500">
+                        {ev.stuckReason || (ev.dwellMs ? `${Math.round(ev.dwellMs / 1000)}s dwell` : '—')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* ========================================================================= */}

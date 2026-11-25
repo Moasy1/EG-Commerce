@@ -61,7 +61,21 @@ export const RewardService = {
     }
 
     try {
-      // Fetch current balance
+      // 1. Try atomic database RPC function first to eliminate TOCTOU race conditions
+      const { data: rpcResult, error: rpcError } = await supabase.rpc('redeem_loyalty_points', {
+        p_user_id: userId,
+        p_points_to_redeem: pointsToRedeem,
+        p_description: description || 'Redeemed voucher'
+      });
+
+      if (!rpcError && rpcResult && typeof rpcResult === 'object') {
+        if (!rpcResult.success) {
+          return { success: false, message: rpcResult.message || 'Insufficient points' };
+        }
+        return { success: true, newBalance: rpcResult.newBalance };
+      }
+
+      // 2. Fallback with strict verification
       const balance = await this.getBalance(userId);
       if (balance < pointsToRedeem) {
         return { success: false, message: 'Insufficient points' };
@@ -72,7 +86,8 @@ export const RewardService = {
       const { error: profileError } = await supabase
         .from('profiles')
         .update({ reward_points_balance: newBalance })
-        .eq('id', userId);
+        .eq('id', userId)
+        .gte('reward_points_balance', pointsToRedeem); // Atomic check constraint
         
       if (profileError) throw profileError;
 

@@ -15,7 +15,8 @@ export default function AuthModal() {
     refreshData,
     navigateToMyProfile,
     navigateToProfile,
-    setActiveTab
+    setActiveTab,
+    openStorefront
   } = useApp();
   const [mode, setMode] = useState('login'); // 'login' or 'register'
   
@@ -27,6 +28,7 @@ export default function AuthModal() {
   
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [provisionedStore, setProvisionedStore] = useState(null);
   
   const [demoCategory, setDemoCategory] = useState('merchant');
 
@@ -140,6 +142,7 @@ export default function AuthModal() {
     if (isAuthModalOpen) {
       setError('');
       setLoading(false);
+      setProvisionedStore(null);
     }
   }, [isAuthModalOpen, mode]);
 
@@ -186,10 +189,6 @@ export default function AuthModal() {
         if (userToSet.role === 'merchant') {
           setSelectedMerchantId(userToSet.merchant_id || userToSet.id);
         }
-        
-        // Immediately close modal and unblock UI
-        setIsAuthModalOpen(false);
-        setLoading(false);
 
         // Run data refresh asynchronously without blocking user
         try {
@@ -197,12 +196,22 @@ export default function AuthModal() {
         } catch (e) {}
         window.dispatchEvent(new Event('eg_profiles_updated'));
 
-        // If newly registered merchant, redirect immediately to profile settings so they can upload avatar/logo and products
+        // If newly registered merchant, present the autonomous subdomain celebration screen!
         if (mode === 'register' && (userToSet.role === 'merchant' || selectedRole === 'merchant')) {
-          if (setActiveTab) {
-            setActiveTab('settings');
-          }
+          setLoading(false);
+          const sSlug = authRes?.storeSlug || userToSet.store_slug || userToSet.slug;
+          setProvisionedStore({
+            name: authRes?.merchant?.name || userToSet.name,
+            storeSlug: sSlug,
+            subdomain: authRes?.subdomain || `${sSlug}.egyptian-commerce.com`,
+            logo: authRes?.merchant?.logo || userToSet.avatar_url
+          });
+          return;
         }
+
+        // For other roles, close modal and unblock UI
+        setIsAuthModalOpen(false);
+        setLoading(false);
         return;
       }
       
@@ -269,15 +278,104 @@ export default function AuthModal() {
           <span className="text-xs font-black tracking-wider text-slate-800 uppercase">EG-Commerce</span>
         </div>
 
-        <h2 id="auth-modal-title" className="text-xl sm:text-2xl font-bold text-slate-900 mb-1">
-          {mode === 'login' ? (isAr ? 'تسجيل الدخول' : 'Sign In') : (isAr ? 'إنشاء حساب جديد' : 'Create Account')}
-        </h2>
-        
-        <p id="auth-modal-description" className="text-slate-500 text-xs sm:text-sm mb-3.5">
-          {mode === 'login' 
-            ? (isAr ? 'مرحباً بك في منصة egyptian-commerce.com' : 'Welcome to egyptian-commerce.com') 
-            : (isAr ? 'انضم إلى مجتمع التجارة المصرية الآن' : 'Join the Egyptian Commerce network today')}
-        </p>
+        {provisionedStore ? (
+          <div className="py-4 text-center animate-fade-in space-y-4">
+            <div className="w-16 h-16 rounded-3xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white flex items-center justify-center mx-auto shadow-xl shadow-emerald-500/25">
+              <span className="material-symbols-outlined text-3xl">verified</span>
+            </div>
+
+            <div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                {isAr ? 'تم حجز النطاق المستقل بنجاح' : 'Subdomain Provisioned & Live'}
+              </span>
+              <h3 className="text-xl font-bold text-slate-900 mt-2">
+                {isAr ? `🎉 مبروك! متجر "${provisionedStore.name}" جاهز للعمل` : `🎉 Congratulations! "${provisionedStore.name}" is Live`}
+              </h3>
+              <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto leading-relaxed">
+                {isAr 
+                  ? 'تم تهيئة متجرك المستقل بالكامل على غرار شوبيفاي بنطاق فرعي مخصص، ثيم فاخر، وشحن بوسطة، مع إدراج منتجين أوليين في كتالوجك!'
+                  : 'Your autonomous Shopify-style boutique is ready with dedicated subdomain routing, luxury theme, Bosta shipping, and starter products!'}
+              </p>
+            </div>
+
+            {/* Subdomain Pill Box */}
+            <div className="p-4 rounded-2xl bg-slate-900 text-white text-left font-mono text-xs relative group overflow-hidden border border-slate-800">
+              <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1.5 font-sans">
+                <span>{isAr ? 'رابط النطاق الفرعي المستقل:' : 'Dedicated Storefront URL:'}</span>
+                <span className="text-emerald-400 font-semibold flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  Active (SSL)
+                </span>
+              </div>
+              <div className="text-emerald-300 font-bold text-sm break-all flex items-center justify-between gap-2">
+                <span>https://{provisionedStore.subdomain}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(`https://${provisionedStore.subdomain}`);
+                    alert(isAr ? 'تم نسخ الرابط بنجاح!' : 'Subdomain link copied to clipboard!');
+                  }}
+                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+                  title={isAr ? 'نسخ الرابط' : 'Copy Link'}
+                >
+                  <span className="material-symbols-outlined text-sm">content_copy</span>
+                </button>
+              </div>
+              <p className="text-[10px] text-slate-400 mt-2 font-sans">
+                {isAr ? '💡 ميزة النطاق الفرعي: واجهة مستقلة بهويتك الحصرية دون منتجات المنافسين' : '💡 Subdomain Isolation: Dedicated boutique environment for your customers'}
+              </p>
+            </div>
+
+            {/* Starter Products Badge */}
+            <div className="p-3 bg-emerald-50 rounded-2xl border border-emerald-100 flex items-center gap-3 text-xs text-emerald-800 text-right">
+              <span className="material-symbols-outlined text-emerald-600 text-lg flex-shrink-0">inventory_2</span>
+              <span>{isAr ? 'تم إدراج قطعتين أوليين في متجرك (تيشيرت وجاكيت) لتتمكن من معاينة المتجر وعربة التسوق فوراً.' : '2 Starter boutique products were auto-seeded into your store for instant preview.'}</span>
+            </div>
+
+            {/* CTA Buttons */}
+            <div className="flex flex-col sm:flex-row gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsAuthModalOpen(false);
+                  if (openStorefront) {
+                    openStorefront(provisionedStore.storeSlug);
+                  } else if (setActiveTab) {
+                    setActiveTab('storefront', { storeSlug: provisionedStore.storeSlug });
+                  }
+                }}
+                className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-xs sm:text-sm hover:brightness-110 shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2"
+              >
+                <span className="material-symbols-outlined text-base">storefront</span>
+                <span>{isAr ? 'افتح متجرك المستقل الآن' : 'Launch My Storefront'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsAuthModalOpen(false);
+                  if (setActiveTab) {
+                    setActiveTab('merchant-dashboard');
+                  }
+                }}
+                className="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition-all"
+              >
+                {isAr ? 'لوحة تحكم التاجر' : 'Merchant Dashboard'}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <h2 id="auth-modal-title" className="text-xl sm:text-2xl font-bold text-slate-900 mb-1">
+              {mode === 'login' ? (isAr ? 'تسجيل الدخول' : 'Sign In') : (isAr ? 'إنشاء حساب جديد' : 'Create Account')}
+            </h2>
+            
+            <p id="auth-modal-description" className="text-slate-500 text-xs sm:text-sm mb-3.5">
+              {mode === 'login' 
+                ? (isAr ? 'مرحباً بك في منصة egyptian-commerce.com' : 'Welcome to egyptian-commerce.com') 
+                : (isAr ? 'انضم إلى مجتمع التجارة المصرية الآن' : 'Join the Egyptian Commerce network today')}
+            </p>
 
         {/* 1-Click Quick Demo Switcher - Admin Only */}
         {user && (user.role === 'admin' || user.role === 'superadmin') && (
@@ -475,6 +573,8 @@ export default function AuthModal() {
               : (isAr ? 'لديك حساب بالفعل؟ تسجيل الدخول' : 'Already have an account? Sign In')}
           </button>
         </div>
+        </>
+        )}
 
       </div>
     </div>

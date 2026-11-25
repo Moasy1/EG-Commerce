@@ -19,6 +19,11 @@ out/
 .env.test.local
 .env.production.local
 
+# Sensitive runtime data & credential stores
+data/
+public/data/
+
+
 # Logs
 npm-debug.log*
 yarn-debug.log*

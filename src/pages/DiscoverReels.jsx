@@ -1256,7 +1256,7 @@ export default function DiscoverReels() {
   if (isLoading || reelsList.length === 0) return <div className="w-full h-full bg-black flex items-center justify-center text-white"><span className="material-symbols-outlined animate-spin text-4xl">sync</span></div>;
 
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center relative bg-black md:bg-[#121212]">
+    <div data-tour="reels-feed" className="w-full h-full flex flex-col items-center justify-center relative bg-black md:bg-[#121212]">
       {/* Top Desktop Controls Bar (Switch View & Swiping Hint) */}
       <div className="hidden md:flex w-full max-w-[1780px] px-8 py-3 items-center justify-between text-white/80 z-20">
         <div className="flex items-center gap-3">

@@ -118,6 +118,28 @@ export const DEMO_USERS = {
     reward_points_balance: 1500,
     password: 'adminpassword'
   },
+  merchant_el_shaboury: {
+    id: 'cb97e89b-06f4-43b2-bf3c-a36c06f05f00',
+    email: 'elshaboury@egyptian-commerce.com',
+    name: 'El Shaboury Watches • ساعات الشابوري',
+    role: 'merchant',
+    avatar_url: '/images/brands/dripfit_logo.png',
+    merchant_id: 'cb97e89b-06f4-43b2-bf3c-a36c06f05f00',
+    slug: 'el-shaboury-watches',
+    reward_points_balance: 1500,
+    password: 'adminpassword'
+  },
+  merchant_eva_cosmetics: {
+    id: '4d4d7f54-db60-4715-9d43-bd80f6c4f6db',
+    email: 'evacosmetics@egyptian-commerce.com',
+    name: 'Eva Cosmetics • إيفا لمستحضرات التجميل',
+    role: 'merchant',
+    avatar_url: '/images/brands/dripfit_logo.png',
+    merchant_id: '4d4d7f54-db60-4715-9d43-bd80f6c4f6db',
+    slug: 'eva-cosmetics',
+    reward_points_balance: 1500,
+    password: 'adminpassword'
+  },
   merchant: {
     id: '171842bd-daed-40ef-853f-917eab2ed437',
     email: 'dripfit@egyptian-commerce.com',

@@ -477,5 +477,63 @@
       "Brown Leather • جلد بني فاخر",
       "Black Leather • جلد أسود ملكي"
     ]
+  },
+  {
+    "id": "eva-p001-4715-9d43-bd80f6c4f6db",
+    "sku": "EVA-SKIN-COLLAGEN",
+    "title": "Eva Skin Clinic Collagen Night Cream • كريم إيفا سكين كلينيك بالكولاجين الليلي",
+    "merchant": "Eva Cosmetics • إيفا لمستحضرات التجميل",
+    "merchantId": "4d4d7f54-db60-4715-9d43-bd80f6c4f6db",
+    "merchantSlug": "eva-cosmetics",
+    "merchantVerified": true,
+    "price": 280,
+    "originalPrice": 350,
+    "rating": 5,
+    "reviewsCount": 24,
+    "stock": 45,
+    "isSyndicated": true,
+    "image": "/images/products/the_sharp_v_yellow_1.webp",
+    "images": [
+      "/images/products/the_sharp_v_yellow_1.webp"
+    ],
+    "sizeGuide": "/images/products/the_sharp_v_yellow_1.webp",
+    "pointsEarned": 28,
+    "category": "Beauty & Skincare عناية وتجميل",
+    "description": "كريم ليلي متطور بخلاصة الكولاجين الطبيعي وجزيئات الذهب لتجديد حيوية البشرة ومحاربة التجاعيد وترطيب عميق طوال الليل.",
+    "sizes": [
+      "50ml • ٥٠ مل"
+    ],
+    "colors": [
+      "Night Formula • تركيبة ليلية"
+    ]
+  },
+  {
+    "id": "eva-p002-4715-9d43-bd80f6c4f6db",
+    "sku": "EVA-HAIR-ARGAN",
+    "title": "Eva Argan Oil Hair Serum • سيروم إيفا بزيت الأرجان المغربي للشعر",
+    "merchant": "Eva Cosmetics • إيفا لمستحضرات التجميل",
+    "merchantId": "4d4d7f54-db60-4715-9d43-bd80f6c4f6db",
+    "merchantSlug": "eva-cosmetics",
+    "merchantVerified": true,
+    "price": 220,
+    "originalPrice": 290,
+    "rating": 5,
+    "reviewsCount": 19,
+    "stock": 35,
+    "isSyndicated": true,
+    "image": "/images/products/fashion_citrine_blazer_1.webp",
+    "images": [
+      "/images/products/fashion_citrine_blazer_1.webp"
+    ],
+    "sizeGuide": "/images/products/fashion_citrine_blazer_1.webp",
+    "pointsEarned": 22,
+    "category": "Beauty & Skincare عناية وتجميل",
+    "description": "سيروم مغذي ومكثف للشعر بخلاصة زيت الأرجان المعصور على البارد، يمنح شعرك لمعاناً حريرياً ويحميه من التلف والتقصف والحرارة.",
+    "sizes": [
+      "100ml • ١٠٠ مل"
+    ],
+    "colors": [
+      "Pure Argan • أرجان نقي"
+    ]
   }
 ]

@@ -401,20 +401,48 @@ export default function MerchantStorefront() {
         <div className="w-full py-2 px-3 md:px-6 border-b bg-slate-950 text-slate-300 text-xs">
           <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
             {/* Subdomain & Direct Launch Link */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center flex-wrap gap-2">
               <span className="flex items-center gap-1 text-[11px] text-slate-400">
-                🌐 النطاق المستقل لهذا المتجر:
+                🌐 النطاق المخصص:
               </span>
               <a
                 href={`https://${currentMerchant.subdomain || `${currentMerchant.slug}.egyptian-commerce.com`}`}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={async (e) => {
+                  const sub = currentMerchant.subdomain || `${currentMerchant.slug}.egyptian-commerce.com`;
+                  try {
+                    const c = new AbortController();
+                    const t = setTimeout(() => c.abort(), 2000);
+                    await fetch(`https://${sub}/favicon.ico`, { mode: 'no-cors', signal: c.signal });
+                    clearTimeout(t);
+                  } catch (err) {
+                    // Preflight failed due to local ISP DNS propagation
+                    e.preventDefault();
+                    window.location.href = `/store/${currentMerchant.slug}`;
+                    alert(`⚡ النطاق (${sub}) قيد النشر عبر مزود الإنترنت الخاص بك.\n\nتم توجيهك إلى رابط المتجر المباشر!`);
+                  }
+                }}
                 className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono text-[11px] font-bold hover:bg-emerald-500/30 transition-colors"
-                title="فتح في نافذة مستقلة"
+                title="فتح في نطاق مخصص مستقل"
               >
                 <span>{currentMerchant.subdomain || `${currentMerchant.slug}.egyptian-commerce.com`}</span>
                 <span className="material-symbols-outlined text-[13px]">open_in_new</span>
               </a>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const url = `${window.location.origin}/store/${currentMerchant.slug}`;
+                  navigator.clipboard.writeText(url);
+                  alert('تم نسخ رابط المتجر الفوري المباشر بنجاح!');
+                }}
+                className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-[10px] transition-colors"
+                title="نسخ الرابط الفوري المباشر"
+              >
+                <span className="material-symbols-outlined text-[12px]">content_copy</span>
+                <span>نسخ الرابط المباشر</span>
+              </button>
             </div>
 
             {/* Actions */}

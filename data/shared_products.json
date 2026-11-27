@@ -417,5 +417,65 @@
     "video": "/images/reels/the_sharp_v_yellow_reel.mp4",
     "stock": 20,
     "isSyndicated": true
+  },
+  {
+    "id": "esw-p001-4000-8000-000000000001",
+    "sku": "ESW-ROYAL-CHRONO",
+    "title": "El Shaboury Royal Chronograph Watch • ساعة كرونوغراف رويال الفاخرة",
+    "merchant": "El Shaboury Watches • ساعات الشابوري",
+    "merchantId": "cb97e89b-06f4-43b2-bf3c-a36c06f05f00",
+    "merchantSlug": "el-shaboury-watches",
+    "merchantVerified": true,
+    "price": 1850,
+    "originalPrice": 2400,
+    "rating": 5,
+    "reviewsCount": 14,
+    "stock": 25,
+    "isSyndicated": true,
+    "image": "/images/products/4u_sunglasses_luxury.webp",
+    "images": [
+      "/images/products/4u_sunglasses_luxury.webp"
+    ],
+    "sizeGuide": "/images/products/4u_sunglasses_luxury.webp",
+    "pointsEarned": 185,
+    "category": "Accessories إكسسوارات وساعات",
+    "description": "ساعة يد رجالية فاخرة بقرص كرونوغراف ياباني عالي الدقة، زجاج ياقوتي مقاوم للخدش، وسوار ستانلس ستيل مطلي بجودة تدوم لسنوات.",
+    "sizes": [
+      "Standard 42mm • قياسي"
+    ],
+    "colors": [
+      "Silver & Black • فضي مع أسود",
+      "Gold & Green • ذهبي مع أخضر زمردي"
+    ]
+  },
+  {
+    "id": "esw-p002-4000-8000-000000000002",
+    "sku": "ESW-CLASSIC-LEATHER",
+    "title": "El Shaboury Classic Leather Automatic • ساعة أوتوماتيك كلاسيك جلد طبيعي",
+    "merchant": "El Shaboury Watches • ساعات الشابوري",
+    "merchantId": "cb97e89b-06f4-43b2-bf3c-a36c06f05f00",
+    "merchantSlug": "el-shaboury-watches",
+    "merchantVerified": true,
+    "price": 2100,
+    "originalPrice": 2750,
+    "rating": 5,
+    "reviewsCount": 9,
+    "stock": 18,
+    "isSyndicated": true,
+    "image": "/images/products/4u_sunglasses_luxury.webp",
+    "images": [
+      "/images/products/4u_sunglasses_luxury.webp"
+    ],
+    "sizeGuide": "/images/products/4u_sunglasses_luxury.webp",
+    "pointsEarned": 210,
+    "category": "Accessories إكسسوارات وساعات",
+    "description": "ساعة أوتوماتيكية بتصميم كلاسيكي أنيق، حركة ميكانيكية ظاهرة وسوار من الجلد الطبيعي الفاخر المقاوم للماء.",
+    "sizes": [
+      "Standard 40mm • قياسي"
+    ],
+    "colors": [
+      "Brown Leather • جلد بني فاخر",
+      "Black Leather • جلد أسود ملكي"
+    ]
   }
 ]

@@ -22,20 +22,35 @@ export default function MerchantStorefront() {
 
   const canManageStore = user && (user.role === 'superadmin' || user.role === 'admin' || user.role === 'merchant');
 
-  // Extract store slug from URL if on /store/:slug
-  const urlStoreSlug = typeof window !== 'undefined' && window.location.pathname.startsWith('/store/')
-    ? window.location.pathname.replace('/store/', '').split('/')[0].split('?')[0].trim().toLowerCase()
-    : null;
+  // Extract store slug from URL (/store/:slug), query param (?subdomain= / ?store=), or hostname subdomain
+  const urlStoreSlug = React.useMemo(() => {
+    if (typeof window === 'undefined') return null;
+    const path = window.location.pathname;
+    if (path.startsWith('/store/')) {
+      return path.replace('/store/', '').split('/')[0].split('?')[0].trim().toLowerCase();
+    }
+    const params = new URLSearchParams(window.location.search);
+    const qSub = params.get('subdomain') || params.get('store');
+    if (qSub) return qSub.toLowerCase().trim();
+
+    const host = window.location.hostname.toLowerCase();
+    const parts = host.split('.');
+    const minP = host.endsWith('.localhost') ? 2 : 3;
+    if (parts.length >= minP) {
+      const pfx = parts[0].trim();
+      const ignored = ['www', 'app', 'shop', 'api', 'admin', 'stage', 'staging', 'mail', 'cpanel', 'webmail', 'eg-commerce'];
+      if (!ignored.includes(pfx)) return pfx;
+    }
+    return null;
+  }, []);
 
   // Resolve current merchant with strict priority:
-  // 1. URL slug if on /store/:slug
+  // 1. URL slug if on /store/:slug or on a subdomain
   // 2. activeStoreSlug from context
   // 3. selectedMerchantId from context
   // 4. First available merchant
   const currentMerchant = React.useMemo(() => {
-    if (!merchants || merchants.length === 0) return {};
-
-    if (urlStoreSlug) {
+    if (urlStoreSlug && merchants && merchants.length > 0) {
       const match = merchants.find(m => 
         (m.slug && m.slug.toLowerCase() === urlStoreSlug) ||
         (m.id && m.id.toLowerCase() === urlStoreSlug) ||
@@ -46,7 +61,7 @@ export default function MerchantStorefront() {
       if (match) return match;
     }
 
-    if (activeStoreSlug) {
+    if (activeStoreSlug && merchants && merchants.length > 0) {
       const cleanActive = activeStoreSlug.toLowerCase().trim();
       const match = merchants.find(m => 
         (m.slug && m.slug.toLowerCase() === cleanActive) ||
@@ -57,7 +72,7 @@ export default function MerchantStorefront() {
       if (match) return match;
     }
 
-    if (selectedMerchantId) {
+    if (selectedMerchantId && merchants && merchants.length > 0) {
       const cleanSelected = String(selectedMerchantId).toLowerCase().trim();
       const match = merchants.find(m => 
         m.id === selectedMerchantId || 
@@ -66,7 +81,24 @@ export default function MerchantStorefront() {
       if (match) return match;
     }
 
-    return merchants[0] || {};
+    if (urlStoreSlug) {
+      const prettyName = urlStoreSlug.replace(/[-_]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+      return {
+        id: `m-${urlStoreSlug}`,
+        name: prettyName,
+        shortName: prettyName,
+        slug: urlStoreSlug,
+        subdomain: `${urlStoreSlug}.egyptian-commerce.com`,
+        verified: true,
+        logo: '/images/brands/dripfit_logo.png',
+        banner: '/images/products/the_sharp_v_yellow_1.webp',
+        themeColor: '#0f172a',
+        themeConfig: { themeMode: 'dark', accentColor: '#10b981', heroHeadline: `${prettyName} • المتجر الرسمي` },
+        layoutConfig: { showHeroBanner: true, showProductsCatalog: true, showTrustBadges: true }
+      };
+    }
+
+    return (merchants && merchants[0]) || {};
   }, [merchants, selectedMerchantId, activeStoreSlug, urlStoreSlug]);
 
   // Keep selectedMerchantId synchronized across app if derived from URL
@@ -85,24 +117,78 @@ export default function MerchantStorefront() {
     (r.creatorHandle && currentMerchant.slug && r.creatorHandle.toLowerCase().includes(currentMerchant.slug.toLowerCase()))
   ) || null;
 
-  const merchantProducts = (products || []).filter(p => {
-    if (!currentMerchant?.id && !currentMerchant?.slug) return false;
+  const merchantProducts = React.useMemo(() => {
+    if (!currentMerchant?.id && !currentMerchant?.slug) return [];
     const mId = currentMerchant.id;
     const mSlug = currentMerchant.slug?.toLowerCase();
     const mShort = currentMerchant.shortName?.toLowerCase();
 
-    const matchesId = mId && (p.merchantId === mId || p.merchant_id === mId);
-    const matchesSlug = mSlug && (
-      (p.merchantSlug && p.merchantSlug.toLowerCase() === mSlug) ||
-      (p.merchantId && p.merchantId.toLowerCase().includes(mSlug))
-    );
-    const matchesName = (mShort && p.merchant?.toLowerCase().includes(mShort)) ||
-                        (mSlug && p.merchant?.toLowerCase().includes(mSlug));
+    const matched = (products || []).filter(p => {
+      const matchesId = mId && (p.merchantId === mId || p.merchant_id === mId);
+      const matchesSlug = mSlug && (
+        (p.merchantSlug && p.merchantSlug.toLowerCase() === mSlug) ||
+        (p.merchantId && p.merchantId.toLowerCase().includes(mSlug))
+      );
+      const matchesName = (mShort && p.merchant?.toLowerCase().includes(mShort)) ||
+                          (mSlug && p.merchant?.toLowerCase().includes(mSlug));
 
-    if (matchesId || matchesSlug || matchesName) return true;
-    if (!p.merchantId && !p.merchantSlug && mId === '171842bd-daed-40ef-853f-917eab2ed437') return true;
-    return false;
-  });
+      if (matchesId || matchesSlug || matchesName) return true;
+      if (!p.merchantId && !p.merchantSlug && mId === '171842bd-daed-40ef-853f-917eab2ed437') return true;
+      return false;
+    });
+
+    if (matched.length > 0) return matched;
+
+    // Auto-generate starter boutique products for newly registered merchants so their boutique is never empty
+    const sName = currentMerchant.shortName || currentMerchant.name || 'المتجر';
+    const sSlug = currentMerchant.slug || 'store';
+    return [
+      {
+        id: `starter-${sSlug}-01`,
+        sku: `${sSlug.toUpperCase().slice(0, 4)}-TEE`,
+        title: `${sName} Signature Tee • تيشيرت حصري`,
+        merchant: sName,
+        merchantId: mId || `m-${sSlug}`,
+        merchantSlug: sSlug,
+        merchantVerified: true,
+        price: 520,
+        originalPrice: 680,
+        rating: 5.0,
+        reviewsCount: 1,
+        stock: 30,
+        isSyndicated: true,
+        image: '/images/products/the_sharp_v_yellow_1.webp',
+        images: ['/images/products/the_sharp_v_yellow_1.webp'],
+        pointsEarned: 52,
+        category: 'Streetwear & Casual',
+        description: `قطعة صيفية قطنية حصرية من تشكيلة ${sName} بخامات عالية الجودة وتصميم عصري مميز.`,
+        sizes: ['M', 'L', 'XL'],
+        colors: ['Original']
+      },
+      {
+        id: `starter-${sSlug}-02`,
+        sku: `${sSlug.toUpperCase().slice(0, 4)}-JKT`,
+        title: `${sName} Premium Jacket • جاكيت كاجوال فاخر`,
+        merchant: sName,
+        merchantId: mId || `m-${sSlug}`,
+        merchantSlug: sSlug,
+        merchantVerified: true,
+        price: 890,
+        originalPrice: 1100,
+        rating: 5.0,
+        reviewsCount: 1,
+        stock: 20,
+        isSyndicated: true,
+        image: '/images/products/fashion_citrine_blazer_1.webp',
+        images: ['/images/products/fashion_citrine_blazer_1.webp'],
+        pointsEarned: 89,
+        category: 'Outerwear',
+        description: `تصميم راقٍ ومتقن من ${sName} مع تفاصيل أنيقة ومظهر جذاب لكافة المناسبات.`,
+        sizes: ['M', 'L', 'XL'],
+        colors: ['Original']
+      }
+    ];
+  }, [products, currentMerchant]);
   
   // Extract dynamic theme and layout configurations with sensible fallbacks
   const themeConfig = currentMerchant.themeConfig || {};

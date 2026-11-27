@@ -280,6 +280,56 @@ export const ProductService = {
           // Scoped strictly to merchant: combine custom for this merchant + dbMapped + canonical seed products
           const existingIds = new Set([...customProducts.map(p => p.id), ...dbMapped.map(p => p.id)]);
           allProducts = [...customProducts, ...dbMapped, ...seedMerchantProducts.filter(p => !existingIds.has(p.id))];
+
+          // If still 0 products, auto-generate starter boutique products for this merchant
+          if (allProducts.length === 0) {
+            const mSlug = String(merchantId).toLowerCase();
+            const pretty = mSlug.replace(/[-_]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+            allProducts = [
+              {
+                id: `starter-${mSlug}-01`,
+                sku: `${mSlug.toUpperCase().slice(0, 4)}-TEE`,
+                title: `${pretty} Signature Tee • تيشيرت حصري`,
+                merchant: pretty,
+                merchantId: merchantId,
+                merchantSlug: mSlug,
+                merchantVerified: true,
+                price: 520,
+                originalPrice: 680,
+                rating: 5.0,
+                reviewsCount: 1,
+                stock: 30,
+                isSyndicated: true,
+                image: '/images/products/the_sharp_v_yellow_1.webp',
+                images: ['/images/products/the_sharp_v_yellow_1.webp'],
+                category: 'Streetwear & Casual',
+                description: `قطعة صيفية قطنية حصرية من تشكيلة ${pretty} بخامات عالية الجودة وتصميم عصري مميز.`,
+                sizes: ['M', 'L', 'XL'],
+                colors: ['Original']
+              },
+              {
+                id: `starter-${mSlug}-02`,
+                sku: `${mSlug.toUpperCase().slice(0, 4)}-JKT`,
+                title: `${pretty} Premium Jacket • جاكيت كاجوال فاخر`,
+                merchant: pretty,
+                merchantId: merchantId,
+                merchantSlug: mSlug,
+                merchantVerified: true,
+                price: 890,
+                originalPrice: 1100,
+                rating: 5.0,
+                reviewsCount: 1,
+                stock: 20,
+                isSyndicated: true,
+                image: '/images/products/fashion_citrine_blazer_1.webp',
+                images: ['/images/products/fashion_citrine_blazer_1.webp'],
+                category: 'Outerwear',
+                description: `تصميم راقٍ ومتقن من ${pretty} مع تفاصيل أنيقة ومظهر جذاب لكافة المناسبات.`,
+                sizes: ['M', 'L', 'XL'],
+                colors: ['Original']
+              }
+            ];
+          }
         } else {
           const existingIds = new Set([...customProducts.map(p => p.id), ...dbMapped.map(p => p.id)]);
           const seedRemaining = INITIAL_PRODUCTS.filter(p => !existingIds.has(p.id));
@@ -292,6 +342,34 @@ export const ProductService = {
       allProducts = merchantId 
         ? [...customProducts, ...seedMerchantProducts.filter(p => !customIds.has(p.id))]
         : [...customProducts, ...INITIAL_PRODUCTS.filter(p => !customIds.has(p.id))];
+
+      if (merchantId && allProducts.length === 0) {
+        const mSlug = String(merchantId).toLowerCase();
+        const pretty = mSlug.replace(/[-_]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        allProducts = [
+          {
+            id: `starter-${mSlug}-01`,
+            sku: `${mSlug.toUpperCase().slice(0, 4)}-TEE`,
+            title: `${pretty} Signature Tee • تيشيرت حصري`,
+            merchant: pretty,
+            merchantId: merchantId,
+            merchantSlug: mSlug,
+            merchantVerified: true,
+            price: 520,
+            originalPrice: 680,
+            rating: 5.0,
+            reviewsCount: 1,
+            stock: 30,
+            isSyndicated: true,
+            image: '/images/products/the_sharp_v_yellow_1.webp',
+            images: ['/images/products/the_sharp_v_yellow_1.webp'],
+            category: 'Streetwear & Casual',
+            description: `قطعة صيفية قطنية حصرية من تشكيلة ${pretty} بخامات عالية الجودة وتصميم عصري مميز.`,
+            sizes: ['M', 'L', 'XL'],
+            colors: ['Original']
+          }
+        ];
+      }
     }
 
     // Filter out any legacy stores across all products

@@ -130,13 +130,11 @@ export function detectSubdomain() {
     if (!ignored.includes(prefix)) {
       const slug = prefix === 'demo' ? 'drip-fit' : prefix;
       const found = findMerchant(slug);
-      if (found) {
-        return {
-          isSubdomain: true,
-          merchantSlug: found.slug,
-          merchantId: found.id
-        };
-      }
+      return {
+        isSubdomain: true,
+        merchantSlug: found ? found.slug : slug,
+        merchantId: found ? found.id : null
+      };
     }
   }
 
@@ -717,10 +715,14 @@ export function AppProvider({ children }) {
     const fetchedMerchants = await ProductService.getMerchants();
     setMerchants(fetchedMerchants);
 
-    // Sync active merchant from current route if visiting a store
+    // Sync active merchant from current route or subdomain if visiting a store
     if (typeof window !== 'undefined') {
       const currentRoute = parseRouteFromLocation(window.location.pathname, window.location.search, isSubdomainMode);
-      const targetSlug = currentRoute.storeSlug || (window.location.pathname.startsWith('/store/') ? window.location.pathname.replace('/store/', '').split('/')[0].split('?')[0].trim() : null);
+      const subInfo = detectSubdomain();
+      const targetSlug = subInfo.isSubdomain 
+        ? subInfo.merchantSlug 
+        : (currentRoute.storeSlug || (window.location.pathname.startsWith('/store/') ? window.location.pathname.replace('/store/', '').split('/')[0].split('?')[0].trim() : null));
+
       if (targetSlug) {
         const cleanSlug = targetSlug.toLowerCase().trim();
         const found = (fetchedMerchants || []).find(m => 
@@ -733,6 +735,8 @@ export function AppProvider({ children }) {
         if (found) {
           setSelectedMerchantId(found.id);
           setActiveStoreSlug(found.slug);
+        } else {
+          setActiveStoreSlug(cleanSlug);
         }
       }
     }
@@ -1210,6 +1214,7 @@ export function AppProvider({ children }) {
       navigateToMyProfile,
       refreshData,
       navigateToStorefront,
+      openStorefront: navigateToStorefront,
       navigateToDashboard,
       // Engine Services
       socialService,

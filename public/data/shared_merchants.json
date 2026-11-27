@@ -741,5 +741,94 @@
     "verified": true,
     "logo": "/images/brands/dripfit_logo.png",
     "banner": "/images/products/the_sharp_v_yellow_1.webp"
+  },
+  {
+    "id": "cb97e89b-06f4-43b2-bf3c-a36c06f05f00",
+    "name": "El Shaboury Watches • ساعات الشابوري",
+    "shortName": "El Shaboury Watches",
+    "slug": "el-shaboury-watches",
+    "subdomain": "el-shaboury-watches.egyptian-commerce.com",
+    "customDomain": null,
+    "customDomainStatus": "Active (SSL)",
+    "category": "Luxury Watches & Horology",
+    "categoryAr": "ساعات يد فاخرة واكسسوارات رجالية",
+    "bio": "✨ أرقى تشكيلات الساعات الكلاسيكية والرياضية الفاخرة في مصر | دقة وضمان حقيقي وتوصيل فوري لكافة المحافظات 🇪🇬",
+    "established": "2026",
+    "rating": 5,
+    "reviewsCount": 18,
+    "verified": true,
+    "logo": "/images/brands/dripfit_logo.png",
+    "banner": "/images/products/the_sharp_v_yellow_1.webp",
+    "announcement": "✨ تشكيلة ساعات جديدة مع ضمان الوكيل وسوار إضافي مجاني",
+    "promoCode": "SHABOURY10",
+    "discountPct": 10,
+    "themeColor": "#0f172a",
+    "whatsapp": "+201012345678",
+    "instagram": "@elshabourywatches",
+    "bostaAccount": "BST-EG-SHAB",
+    "instapayHandle": "elshaboury@instapay",
+    "themeConfig": {
+      "themeMode": "dark",
+      "accentColor": "#0f172a",
+      "fontFamily": "sans",
+      "borderRadius": "rounded-2xl",
+      "heroStyle": "wide_cinema",
+      "heroHeadline": "El Shaboury Watches • ساعات الشابوري الفاخرة",
+      "heroSubheadline": "✨ أرقى تشكيلات الساعات الكلاسيكية والرياضية الفاخرة في مصر | دقة وضمان حقيقي وتوصيل فوري لكافة المحافظات 🇪🇬",
+      "heroCtaText": "تسوق التشكيلة الآن",
+      "productsGridCols": 3,
+      "showRatings": true,
+      "showStockBadges": true
+    },
+    "layoutConfig": {
+      "showAnnouncementBar": true,
+      "showHeroBanner": true,
+      "showTrustBadges": true,
+      "showProductsCatalog": true,
+      "showCommunityReels": true,
+      "showSocialMediaFeed": true,
+      "showTestimonials": true,
+      "showContactSection": true,
+      "showWhatsAppFloat": true,
+      "showAboutUsTab": true,
+      "trustBadges": [
+        {
+          "id": "b1",
+          "icon": "local_shipping",
+          "title": "شحن سريع لجميع المحافظات",
+          "desc": "توصيل لباب بيتك خلال 24-48 ساعة عبر بوسطة"
+        },
+        {
+          "id": "b2",
+          "icon": "verified",
+          "title": "ساعات أصلية بضمان شامل",
+          "desc": "ضمان دقة الماكينة وجودة الخامات لمدة عامين"
+        },
+        {
+          "id": "b3",
+          "icon": "assignment_return",
+          "title": "معاينة وفحص قبل الاستلام",
+          "desc": "حق فتح الشحنة وفحص الساعة قبل الدفع"
+        },
+        {
+          "id": "b4",
+          "icon": "support_agent",
+          "title": "خدمة عملاء فورية",
+          "desc": "دعم سريع ومباشر على الواتساب"
+        }
+      ]
+    },
+    "stats": {
+      "grossSales": 45000,
+      "growthPct": 32,
+      "totalOrders": 28,
+      "ordersPending": 2,
+      "ordersShipping": 4,
+      "reelsAttributedSales": 28000,
+      "reelsAttributedPct": 62,
+      "aov": 1600,
+      "visitors": 2400,
+      "conversionRate": 4.2
+    }
   }
 ]

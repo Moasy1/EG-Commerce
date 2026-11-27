@@ -44,16 +44,86 @@ export default function AuthModal() {
   const [demoCategory, setDemoCategory] = useState('merchant');
 
   const DEMO_LIST = [
-    // Merchants
+    // All 8 Canonical Demo Client Merchants
+    {
+      key: 'merchant_onefourone',
+      type: 'merchant',
+      name: isAr ? 'ون فور ون (One Four One)' : 'One Four One Official',
+      sub: isAr ? 'أزياء شبابية وستريت وير' : 'Urban Streetwear & Casuals',
+      handle: '@onefourone',
+      img: '/images/brands/onefourone_logo.jpg',
+      badge: isAr ? 'تاجر موثق' : 'Verified Merchant',
+      color: 'border-slate-300 bg-slate-50/50 text-slate-800 hover:border-slate-500'
+    },
+    {
+      key: 'merchant_4u_store',
+      type: 'merchant',
+      name: isAr ? 'فور يو (4U Store)' : '4U Store Official',
+      sub: isAr ? 'نظارات شمسية واكسسوارات فاخرة' : 'Luxury Eyewear & Sunglasses',
+      handle: '@4u-store',
+      img: '/images/brands/4u_store_logo.webp',
+      badge: isAr ? 'تاجر موثق' : 'Verified Merchant',
+      color: 'border-zinc-300 bg-zinc-50/50 text-zinc-800 hover:border-zinc-500'
+    },
     {
       key: 'merchant_dripfit',
       type: 'merchant',
-      name: isAr ? 'دريب فيت ستريت وير' : 'Drip Fit Official',
-      sub: isAr ? 'أزياء ستريت وير وتوبات صيفية' : 'Urban Streetwear & Summer Tops',
-      handle: '@drip_fit',
+      name: isAr ? 'دريب فيت (Drip Fit)' : 'Drip Fit Official',
+      sub: isAr ? 'ستريت وير وتوبات صيفية' : 'Urban Streetwear & Summer Tops',
+      handle: '@drip-fit',
       img: '/images/brands/dripfit_logo.png',
       badge: isAr ? 'تاجر رئيسي موثق' : 'Verified Merchant',
       color: 'border-red-200 bg-red-50/40 text-red-700 hover:border-red-400'
+    },
+    {
+      key: 'merchant_snugs',
+      type: 'merchant',
+      name: isAr ? 'سناجز (Snugs)' : 'Snugs Official',
+      sub: isAr ? 'بيجامات وملابس منزلية قطنية' : 'Loungewear & Cozy Sleepwear',
+      handle: '@snugs',
+      img: '/images/brands/snugs_logo.jpg',
+      badge: isAr ? 'تاجر موثق' : 'Verified Merchant',
+      color: 'border-rose-200 bg-rose-50/40 text-rose-700 hover:border-rose-400'
+    },
+    {
+      key: 'merchant_rakan_fragrances',
+      type: 'merchant',
+      name: isAr ? 'رَكان للعطور (Rakan)' : 'Rakan Fragrances Official',
+      sub: isAr ? 'عطور نيش فاخرة وتوليفات خاصة' : 'Artisanal & Niche Perfumes',
+      handle: '@rakan-fragrances',
+      img: '/images/brands/rakan_fragrances_logo.jpg',
+      badge: isAr ? 'تاجر موثق' : 'Verified Merchant',
+      color: 'border-amber-200 bg-amber-50/40 text-amber-700 hover:border-amber-400'
+    },
+    {
+      key: 'merchant_vermelle',
+      type: 'merchant',
+      name: isAr ? 'فيرميل (Vermelle)' : 'Vermelle Official',
+      sub: isAr ? 'أزياء راقية وتراث مصري معاصر' : 'High-End Egyptian Fashion',
+      handle: '@vermelle',
+      img: '/images/brands/vermelle_logo.jpg',
+      badge: isAr ? 'تاجر موثق' : 'Verified Merchant',
+      color: 'border-sky-200 bg-sky-50/40 text-sky-700 hover:border-sky-400'
+    },
+    {
+      key: 'merchant_liminal',
+      type: 'merchant',
+      name: isAr ? 'ليمينال (liminal)' : 'liminal Official',
+      sub: isAr ? 'أزياء مودرن مينيمال وقصات عصرية' : 'Contemporary Minimalist',
+      handle: '@liminal',
+      img: '/images/brands/liminal_logo.jpg',
+      badge: isAr ? 'تاجر موثق' : 'Verified Merchant',
+      color: 'border-neutral-300 bg-neutral-50/50 text-neutral-800 hover:border-neutral-500'
+    },
+    {
+      key: 'merchant_jk_perfumes',
+      type: 'merchant',
+      name: isAr ? 'جي كي للعطور (JK Perfumes)' : 'JK Perfumes Official',
+      sub: isAr ? 'عطور فاخرة ونفحات زهرية منعشة' : 'Luxury Perfumes & Fragrances',
+      handle: '@jk-perfumes',
+      img: '/images/brands/jk_perfumes_logo.jpg',
+      badge: isAr ? 'تاجر موثق' : 'Verified Merchant',
+      color: 'border-fuchsia-200 bg-fuchsia-50/40 text-fuchsia-700 hover:border-fuchsia-400'
     },
     // Creators
     {

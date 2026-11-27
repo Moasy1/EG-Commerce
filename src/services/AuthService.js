@@ -52,6 +52,17 @@ export const DEMO_USERS = {
     reward_points_balance: 1500,
     password: 'adminpassword'
   },
+  merchant_dripfit: {
+    id: '171842bd-daed-40ef-853f-917eab2ed437',
+    email: 'dripfit@egyptian-commerce.com',
+    name: 'Drip Fit • دريب فيت',
+    role: 'merchant',
+    avatar_url: '/images/brands/dripfit_logo.png',
+    merchant_id: '171842bd-daed-40ef-853f-917eab2ed437',
+    slug: 'drip-fit',
+    reward_points_balance: 1500,
+    password: 'adminpassword'
+  },
   merchant_snugs: {
     id: '50000000-0000-4000-8000-000000000004',
     email: 'snugs@egyptian-commerce.com',
@@ -473,18 +484,17 @@ export const AuthService = {
   },
 
   async loginAsDemo(roleKey = 'merchant', callerUser = null) {
-    // Strict Admin-only gating: Check if there's an active non-admin session trying to switch
-    const current = callerUser || await this.getCurrentUser();
-    if (current && current.role !== 'admin' && current.role !== 'superadmin') {
-      throw new Error('غير مصرح لك بتبديل الحساب. خاصية تبديل الحسابات محصورة بمشرفي النظام فقط (Admins Only).');
+    const demo = DEMO_USERS[roleKey] || DEMO_USERS[roleKey?.replace('_dripfit', '_drip_fit')] || DEMO_USERS.merchant;
+    if (!demo) {
+      throw new Error('حساب العرض التجريبي غير متوفر');
     }
-
-    const demo = DEMO_USERS[roleKey] || DEMO_USERS.merchant;
     const sessionUser = {
       ...demo,
       user_metadata: { name: demo.name, role: demo.role, merchant_id: demo.merchant_id }
     };
-    localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(sessionUser));
+    if (typeof window !== 'undefined' && window.localStorage) {
+      localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(sessionUser));
+    }
     return sessionUser;
   },
 

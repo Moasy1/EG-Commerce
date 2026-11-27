@@ -162,11 +162,13 @@ export const ProductService = {
     // 1. Fetch custom uploaded products from persistent local storage
     let customProducts = [];
     try {
-      const stored = localStorage.getItem('eg_custom_products');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) {
-          customProducts = parsed;
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const stored = localStorage.getItem('eg_custom_products');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed)) {
+            customProducts = parsed;
+          }
         }
       }
     } catch (e) {
@@ -198,6 +200,15 @@ export const ProductService = {
       }
     } catch (sErr) {}
 
+    // Prepare canonical seed merchant products when scoped to merchant
+    const mIdClean = merchantId ? String(merchantId).toLowerCase().trim() : '';
+    const seedMerchantProducts = merchantId ? INITIAL_PRODUCTS.filter(p => {
+      const pMid = String(p.merchantId || '').toLowerCase();
+      const pSlug = String(p.merchantSlug || '').toLowerCase();
+      const pName = String(p.merchant || '').toLowerCase();
+      return pMid === mIdClean || pSlug === mIdClean || (mIdClean.length >= 3 && (pMid.includes(mIdClean) || pSlug.includes(mIdClean) || pName.includes(mIdClean)));
+    }) : [];
+
     try {
       let query = supabase.from('products').select('*');
       // Scope Supabase query to merchant when requested
@@ -208,10 +219,11 @@ export const ProductService = {
       const { data, error } = await query;
       if (error || !data) {
         if (merchantId) {
-          // Strict merchant scoping: Return ONLY this merchant's custom products, NO fake fallback
-          allProducts = customProducts;
+          const customIds = new Set(customProducts.map(p => p.id));
+          allProducts = [...customProducts, ...seedMerchantProducts.filter(p => !customIds.has(p.id))];
         } else {
-          allProducts = [...customProducts, ...INITIAL_PRODUCTS];
+          const customIds = new Set(customProducts.map(p => p.id));
+          allProducts = [...customProducts, ...INITIAL_PRODUCTS.filter(p => !customIds.has(p.id))];
         }
       } else {
         // Fetch all merchants once to resolve names for products
@@ -265,9 +277,9 @@ export const ProductService = {
         });
 
         if (merchantId) {
-          // Scoped strictly to merchant: combine custom for this merchant + dbMapped
-          const existingIds = new Set(customProducts.map(p => p.id));
-          allProducts = [...customProducts, ...dbMapped.filter(p => !existingIds.has(p.id))];
+          // Scoped strictly to merchant: combine custom for this merchant + dbMapped + canonical seed products
+          const existingIds = new Set([...customProducts.map(p => p.id), ...dbMapped.map(p => p.id)]);
+          allProducts = [...customProducts, ...dbMapped, ...seedMerchantProducts.filter(p => !existingIds.has(p.id))];
         } else {
           const existingIds = new Set([...customProducts.map(p => p.id), ...dbMapped.map(p => p.id)]);
           const seedRemaining = INITIAL_PRODUCTS.filter(p => !existingIds.has(p.id));
@@ -276,7 +288,10 @@ export const ProductService = {
       }
     } catch (err) {
       console.warn('Error fetching products from backend:', err.message);
-      allProducts = merchantId ? customProducts : [...customProducts, ...INITIAL_PRODUCTS];
+      const customIds = new Set(customProducts.map(p => p.id));
+      allProducts = merchantId 
+        ? [...customProducts, ...seedMerchantProducts.filter(p => !customIds.has(p.id))]
+        : [...customProducts, ...INITIAL_PRODUCTS.filter(p => !customIds.has(p.id))];
     }
 
     // Filter out any legacy stores across all products
@@ -533,10 +548,12 @@ export const ProductService = {
   async getMerchants() {
     let custom = [];
     try {
-      const stored = localStorage.getItem('eg_custom_merchants');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) custom = parsed;
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const stored = localStorage.getItem('eg_custom_merchants');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed)) custom = parsed;
+        }
       }
     } catch (e) {}
 
@@ -639,30 +656,32 @@ export const ProductService = {
 
     // Also check eg_registered_users_registry for merchant accounts
     try {
-      const rawReg = localStorage.getItem('eg_registered_users_registry');
-      if (rawReg) {
-        const regObj = JSON.parse(rawReg);
-        Object.values(regObj).forEach(acc => {
-          if (acc.role === 'merchant') {
-            const id = acc.merchant_id || acc.id;
-            if (!merchantMap.has(id)) {
-              const slug = acc.store_slug || acc.slug || generateStoreSlug(acc.store_name || acc.name, acc.email, id);
-              merchantMap.set(id, {
-                ...MERCHANTS_DATA[0],
-                id,
-                user_id: acc.id,
-                name: acc.store_name || `${acc.name} Store • متجر ${acc.name}`,
-                shortName: acc.store_name || acc.name,
-                slug,
-                handle: `@${slug}`,
-                subdomain: `${slug}.egyptian-commerce.com`,
-                logo: acc.avatar_url || '/images/brands/dripfit_logo.png',
-                banner: '/images/products/the_sharp_v_yellow_1.webp',
-                is_verified: true
-              });
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const rawReg = localStorage.getItem('eg_registered_users_registry');
+        if (rawReg) {
+          const regObj = JSON.parse(rawReg);
+          Object.values(regObj).forEach(acc => {
+            if (acc.role === 'merchant') {
+              const id = acc.merchant_id || acc.id;
+              if (!merchantMap.has(id)) {
+                const slug = acc.store_slug || acc.slug || generateStoreSlug(acc.store_name || acc.name, acc.email, id);
+                merchantMap.set(id, {
+                  ...MERCHANTS_DATA[0],
+                  id,
+                  user_id: acc.id,
+                  name: acc.store_name || `${acc.name} Store • متجر ${acc.name}`,
+                  shortName: acc.store_name || acc.name,
+                  slug,
+                  handle: `@${slug}`,
+                  subdomain: `${slug}.egyptian-commerce.com`,
+                  logo: acc.avatar_url || '/images/brands/dripfit_logo.png',
+                  banner: '/images/products/the_sharp_v_yellow_1.webp',
+                  is_verified: true
+                });
+              }
             }
-          }
-        });
+          });
+        }
       }
     } catch (e) {}
 

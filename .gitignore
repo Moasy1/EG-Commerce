@@ -20,8 +20,12 @@ out/
 .env.production.local
 
 # Sensitive runtime data & credential stores
-data/
-public/data/
+data/registered_users.json
+data/shared_orders.json
+data/telemetry_onboarding.json
+public/data/registered_users.json
+public/data/shared_orders.json
+public/data/telemetry_onboarding.json
 
 
 # Logs

@@ -1,0 +1,421 @@
+[
+  {
+    "id": "14100000-p001-4000-8000-000000000001",
+    "sku": "OFO-SUMMER-TEE",
+    "title": "One Four One Summer Graphic Tee • تيشرت ون فور ون الصيفي",
+    "merchant": "One Four One • ون فور ون",
+    "merchantId": "14100000-0000-4000-8000-000000000001",
+    "merchantSlug": "onefourone",
+    "merchantVerified": true,
+    "price": 620,
+    "originalPrice": 780,
+    "rating": 5,
+    "reviewsCount": 22,
+    "stock": 45,
+    "isSyndicated": true,
+    "image": "/images/products/onefourone_summer_tee.webp",
+    "images": [
+      "/images/products/onefourone_summer_tee.webp"
+    ],
+    "video": "/images/reels/onefourone_summer_drop.mp4",
+    "sizeGuide": "/images/products/onefourone_summer_tee.webp",
+    "pointsEarned": 62,
+    "category": "Streetwear ستريت وير وكاجوال",
+    "description": "تيشرت صيفي بطباعة جرافيك عصرية وألوان صيفية منعشة من ون فور ون، خامة قطنية 100% باردة ومناسبة لحرارة الصيف.",
+    "sizes": [
+      "Free Size • مقاس موحد",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Original • كما بالصورة"
+    ]
+  },
+  {
+    "id": "40000000-p001-4000-8000-000000000002",
+    "sku": "4U-SUN-SHADES",
+    "title": "4U Signature Luxury Sunglasses • نظارة شمسية كلاسيك فاخرة 4U",
+    "merchant": "4U Store • فور يو",
+    "merchantId": "40000000-0000-4000-8000-000000000002",
+    "merchantSlug": "4u-store",
+    "merchantVerified": true,
+    "price": 750,
+    "originalPrice": 950,
+    "rating": 5,
+    "reviewsCount": 22,
+    "stock": 60,
+    "isSyndicated": true,
+    "image": "/images/products/4u_sunglasses_luxury.webp",
+    "images": [
+      "/images/products/4u_sunglasses_luxury.webp"
+    ],
+    "video": "/images/reels/4u_store_shades.mp4",
+    "sizeGuide": "/images/products/4u_sunglasses_luxury.webp",
+    "pointsEarned": 75,
+    "category": "Accessories إكسسوارات ونظارات",
+    "description": "نظارة شمسية فاخرة بإطار متين وعدسات مستقطبة عاكسة ومقاومة للخدوش توفر حماية فائقة من أشعة الشمس فوق البنفسجية UV400.",
+    "sizes": [
+      "Free Size • مقاس موحد",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Original • كما بالصورة"
+    ]
+  },
+  {
+    "id": "11111111-d001-4000-8000-000000000001",
+    "sku": "DF-SHARP-V-YEL",
+    "title": "The Sharp V Yellow Oversized T-Shirt • تيشرت شارب في أصفر أوفرسايز",
+    "merchant": "Drip Fit • دريب فيت",
+    "merchantId": "171842bd-daed-40ef-853f-917eab2ed437",
+    "merchantSlug": "drip-fit",
+    "merchantVerified": true,
+    "price": 680,
+    "originalPrice": 850,
+    "rating": 5,
+    "reviewsCount": 22,
+    "stock": 50,
+    "isSyndicated": true,
+    "image": "/images/products/the_sharp_v_yellow_1.webp",
+    "images": [
+      "/images/products/the_sharp_v_yellow_1.webp",
+      "/images/products/the_sharp_v_yellow_2.webp"
+    ],
+    "video": "/images/reels/the_sharp_v_yellow_reel.mp4",
+    "sizeGuide": "/images/products/the_sharp_v_yellow_1.webp",
+    "pointsEarned": 68,
+    "category": "Streetwear ستريت وير وكاجوال",
+    "description": "تيشرت أوفرسايز فاخر باللون الأصفر العصري مع تصميم Sharp V المميز. مصنوع من أجود أنواع القطن المصري المعالج لملمس ناعم وراحة فائقة طوال اليوم.",
+    "sizes": [
+      "Free Size • مقاس موحد",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Original • كما بالصورة"
+    ]
+  },
+  {
+    "id": "50000000-p001-4000-8000-000000000004",
+    "sku": "SNG-COZY-PJ",
+    "title": "Snugs Ultra-Soft Cozy Pajama Set • بيجامة سناجز القطنية فائقة النعومة",
+    "merchant": "Snugs • سناجز",
+    "merchantId": "50000000-0000-4000-8000-000000000004",
+    "merchantSlug": "snugs",
+    "merchantVerified": true,
+    "price": 720,
+    "originalPrice": 890,
+    "rating": 5,
+    "reviewsCount": 22,
+    "stock": 40,
+    "isSyndicated": true,
+    "image": "/images/products/snugs_cozy_sleepwear.webp",
+    "images": [
+      "/images/products/snugs_cozy_sleepwear.webp"
+    ],
+    "video": "/images/reels/snugs_cozy_reel.mp4",
+    "sizeGuide": "/images/products/snugs_cozy_sleepwear.webp",
+    "pointsEarned": 72,
+    "category": "Loungewear ملابس منزلية وبيجامات",
+    "description": "طقم بيجامة قطنية منزلية ناعمة توفر لك أقصى درجات الراحة والاسترخاء في البيت بخامات طبيعية لطيفة على البشرة.",
+    "sizes": [
+      "Free Size • مقاس موحد",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Original • كما بالصورة"
+    ]
+  },
+  {
+    "id": "60000000-p001-4000-8000-000000000005",
+    "sku": "RKN-ROYAL-BLEND",
+    "title": "Rakan Royal Blend Niche Perfume • عطر رَكان الملكي الفاخر",
+    "merchant": "Rakan Fragrances • رَكان للعطور",
+    "merchantId": "60000000-0000-4000-8000-000000000005",
+    "merchantSlug": "rakan-fragrances",
+    "merchantVerified": true,
+    "price": 1150,
+    "originalPrice": 1450,
+    "rating": 5,
+    "reviewsCount": 22,
+    "stock": 35,
+    "isSyndicated": true,
+    "image": "/images/products/rakan_luxury_perfume.webp",
+    "images": [
+      "/images/products/rakan_luxury_perfume.webp"
+    ],
+    "video": "/images/reels/rakan_fragrances_reel.mp4",
+    "sizeGuide": "/images/products/rakan_luxury_perfume.webp",
+    "pointsEarned": 115,
+    "category": "Fragrances عطور وبخور",
+    "description": "عطر ركان الملكي بتركيز Extrait De Parfum الفاخر، مزيج راقٍ من العود الملكي مع لمسات العنبر والزهور النادرة ليمنحك هيبة وحضوراً لا يُنسى.",
+    "sizes": [
+      "Free Size • مقاس موحد",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Original • كما بالصورة"
+    ]
+  },
+  {
+    "id": "70000000-p001-4000-8000-000000000006",
+    "sku": "VRM-HERITAGE-SET",
+    "title": "Vermelle Heritage Embroidered Ensemble • تصميم فيرميل التراثي الراقي",
+    "merchant": "Vermelle • فيرميل",
+    "merchantId": "70000000-0000-4000-8000-000000000006",
+    "merchantSlug": "vermelle",
+    "merchantVerified": true,
+    "price": 1450,
+    "originalPrice": 1800,
+    "rating": 5,
+    "reviewsCount": 22,
+    "stock": 25,
+    "isSyndicated": true,
+    "image": "/images/products/vermelle_heritage_dress.webp",
+    "images": [
+      "/images/products/vermelle_heritage_dress.webp"
+    ],
+    "video": "/images/reels/vermelle_heritage_reel.mp4",
+    "sizeGuide": "/images/products/vermelle_heritage_dress.webp",
+    "pointsEarned": 145,
+    "category": "Fashion أزياء وفساتين راقية",
+    "description": "إطلالة فيرميل التراثية المطرزة بدقة وعناية فائقة، تجمع بين الخامات النقية والتطريز الفاخر لتعكس أصالة الهوية المصرية بأحدث خطوط الموضة.",
+    "sizes": [
+      "Free Size • مقاس موحد",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Original • كما بالصورة"
+    ]
+  },
+  {
+    "id": "80000000-p001-4000-8000-000000000007",
+    "sku": "LMN-MINIMAL-SET",
+    "title": "Liminal Modern Minimalist Tailored Set • طقم ليمينال العصري البسيط",
+    "merchant": "liminal • ليمينال",
+    "merchantId": "80000000-0000-4000-8000-000000000007",
+    "merchantSlug": "liminal",
+    "merchantVerified": true,
+    "price": 980,
+    "originalPrice": 1250,
+    "rating": 5,
+    "reviewsCount": 22,
+    "stock": 30,
+    "isSyndicated": true,
+    "image": "/images/products/liminal_modern_silhouette.webp",
+    "images": [
+      "/images/products/liminal_modern_silhouette.webp"
+    ],
+    "video": "/images/reels/liminal_silhouette_reel.mp4",
+    "sizeGuide": "/images/products/liminal_modern_silhouette.webp",
+    "pointsEarned": 98,
+    "category": "Fashion أزياء ومودرن مينيمال",
+    "description": "طقم كاجوال أنيق بتصميم مينيمال انسيابي يمنحك حرية الحركة وشعوراً بالخفة والتميز في كل مناسبة.",
+    "sizes": [
+      "Free Size • مقاس موحد",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Original • كما بالصورة"
+    ]
+  },
+  {
+    "id": "90000000-p001-4000-8000-000000000008",
+    "sku": "JK-BUTTERFLY-EDP",
+    "title": "JK Butterfly Eau De Parfum • عطر بتر فلاي الزهري المنعش",
+    "merchant": "JK Perfumes • جي كي للعطور",
+    "merchantId": "90000000-0000-4000-8000-000000000008",
+    "merchantSlug": "jk-perfumes",
+    "merchantVerified": true,
+    "price": 890,
+    "originalPrice": 1100,
+    "rating": 5,
+    "reviewsCount": 22,
+    "stock": 50,
+    "isSyndicated": true,
+    "image": "/images/products/jk_butterfly_perfume.webp",
+    "images": [
+      "/images/products/jk_butterfly_perfume.webp"
+    ],
+    "video": "/images/reels/jk_perfumes_reel.mp4",
+    "sizeGuide": "/images/products/jk_butterfly_perfume.webp",
+    "pointsEarned": 89,
+    "category": "Fragrances عطور وبخور",
+    "description": "عطر بتر فلاي من جي كي بنفحات زهرية رقيقة ومنعشة تأسر الحواس، ثبات طويل وعبير مبهج مناسب لأوقات النهار والصيف.",
+    "sizes": [
+      "Free Size • مقاس موحد",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Original • كما بالصورة"
+    ]
+  },
+  {
+    "id": "90000000-p002-4000-8000-000000000008",
+    "sku": "JK-DIVA-ROUGE-EDP",
+    "title": "JK Diva Rouge Eau De Parfum • عطر ديفا روج الساحر",
+    "merchant": "JK Perfumes • جي كي للعطور",
+    "merchantId": "90000000-0000-4000-8000-000000000008",
+    "merchantSlug": "jk-perfumes",
+    "merchantVerified": true,
+    "price": 950,
+    "originalPrice": 1200,
+    "rating": 5,
+    "reviewsCount": 22,
+    "stock": 45,
+    "isSyndicated": true,
+    "image": "/images/products/jk_diva_rouge_perfume.webp",
+    "images": [
+      "/images/products/jk_diva_rouge_perfume.webp"
+    ],
+    "video": "/images/reels/jk_perfumes_reel.mp4",
+    "sizeGuide": "/images/products/jk_diva_rouge_perfume.webp",
+    "pointsEarned": 95,
+    "category": "Fragrances عطور وبخور",
+    "description": "عطر ديفا روج الملكي بتركيبة أنثوية جذابة تجمع بين الفواكه الحمراء والتوابل الدافئة والفانيليا لإطلالة مسائية ساحرة.",
+    "sizes": [
+      "Free Size • مقاس موحد",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      "Original • كما بالصورة"
+    ]
+  },
+  {
+    "id": "p-1790125321298",
+    "sku": "EG-321298",
+    "title": "فستان ملكي مطرز فاخر",
+    "price": 1450,
+    "originalPrice": 1850,
+    "merchant": "بوتيك فيروز الملكي • Fayrouz Royal Boutique",
+    "merchantId": "m-1790125321293",
+    "merchantSlug": "fayrouz-royal-boutique",
+    "image": "/images/products/the_sharp_v_yellow_1.webp",
+    "images": [
+      "/images/products/the_sharp_v_yellow_1.webp"
+    ],
+    "video": "/images/reels/the_sharp_v_yellow_reel.mp4",
+    "category": "الفساتين",
+    "description": "فستان راقي من تصميم بوتيك فيروز الملكي",
+    "stock": 25,
+    "isSyndicated": true
+  },
+  {
+    "id": "p-1790124044807",
+    "sku": "EG-044807",
+    "title": "فستان ملكي مطرز فاخر",
+    "price": 1450,
+    "originalPrice": 1850,
+    "merchant": "بوتيك فيروز الملكي • Fayrouz Royal Boutique",
+    "merchantId": "m-1790124044756",
+    "merchantSlug": "fayrouz-royal-boutique",
+    "image": "/images/products/the_sharp_v_yellow_1.webp",
+    "images": [
+      "/images/products/the_sharp_v_yellow_1.webp"
+    ],
+    "video": "/images/reels/the_sharp_v_yellow_reel.mp4",
+    "category": "الفساتين",
+    "description": "فستان راقي من تصميم بوتيك فيروز الملكي",
+    "stock": 25,
+    "isSyndicated": true
+  },
+  {
+    "id": "p-1790123826276",
+    "sku": "EG-826276",
+    "title": "فستان ملكي مطرز فاخر",
+    "price": 1450,
+    "originalPrice": 1850,
+    "merchant": "بوتيك فيروز الملكي • Fayrouz Royal Boutique",
+    "merchantId": "m-1790123826269",
+    "merchantSlug": "fayrouz-royal-boutique",
+    "image": "/images/products/the_sharp_v_yellow_1.webp",
+    "images": [
+      "/images/products/the_sharp_v_yellow_1.webp"
+    ],
+    "video": "/images/reels/the_sharp_v_yellow_reel.mp4",
+    "category": "الفساتين",
+    "description": "فستان راقي من تصميم بوتيك فيروز الملكي",
+    "stock": 25,
+    "isSyndicated": true
+  },
+  {
+    "id": "p-1790123201235",
+    "sku": "EG-201235",
+    "title": "فستان ملكي مطرز فاخر",
+    "price": 1450,
+    "originalPrice": 1850,
+    "merchant": "بوتيك فيروز الملكي • Fayrouz Royal Boutique",
+    "merchantId": "m-1790123201172",
+    "merchantSlug": "fayrouz-royal-boutique",
+    "image": "/images/products/the_sharp_v_yellow_1.webp",
+    "images": [
+      "/images/products/the_sharp_v_yellow_1.webp"
+    ],
+    "video": "/images/reels/the_sharp_v_yellow_reel.mp4",
+    "category": "الفساتين",
+    "description": "فستان راقي من تصميم بوتيك فيروز الملكي",
+    "stock": 25,
+    "isSyndicated": true
+  },
+  {
+    "id": "p-1790121233000",
+    "sku": "EG-233000",
+    "title": "فستان ملكي مطرز فاخر",
+    "price": 1450,
+    "originalPrice": 1850,
+    "merchant": "بوتيك فيروز الملكي • Fayrouz Royal Boutique",
+    "merchantId": "m-1790121232997",
+    "merchantSlug": "fayrouz-royal-boutique",
+    "image": "/images/products/the_sharp_v_yellow_1.webp",
+    "images": [
+      "/images/products/the_sharp_v_yellow_1.webp"
+    ],
+    "video": "/images/reels/the_sharp_v_yellow_reel.mp4",
+    "category": "الفساتين",
+    "description": "فستان راقي من تصميم بوتيك فيروز الملكي",
+    "stock": 25,
+    "isSyndicated": true
+  },
+  {
+    "id": "p-1790119532602",
+    "title": "فستان صيفي أبيض كتان ناعم",
+    "price": 950,
+    "originalPrice": 1200,
+    "merchant": "Alexandria Boutique • بوتيك الإسكندرية",
+    "merchantId": "m-1790119532598",
+    "merchantSlug": "alexandria-boutique",
+    "image": "/images/products/the_sharp_v_yellow_1.webp",
+    "video": "/images/reels/the_sharp_v_yellow_reel.mp4",
+    "stock": 20,
+    "isSyndicated": true
+  },
+  {
+    "id": "p-1790119451403",
+    "title": "فستان صيفي أبيض كتان ناعم",
+    "price": 950,
+    "originalPrice": 1200,
+    "merchant": "Alexandria Boutique • بوتيك الإسكندرية",
+    "merchantId": "m-1790119451400",
+    "merchantSlug": "alexandria-boutique",
+    "image": "/images/products/the_sharp_v_yellow_1.webp",
+    "video": "/images/reels/the_sharp_v_yellow_reel.mp4",
+    "stock": 20,
+    "isSyndicated": true
+  }
+]

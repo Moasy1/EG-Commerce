@@ -2,6 +2,7 @@ import http from 'http';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { MERCHANTS_DATA, INITIAL_PRODUCTS } from '../src/data/storesData.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -26,8 +27,12 @@ const sharedProductsFile = path.join(dataDir, 'shared_products.json');
 const sharedTelemetryFile = path.join(dataDir, 'telemetry_onboarding.json');
 
 if (!fs.existsSync(sharedUsersFile)) fs.writeFileSync(sharedUsersFile, JSON.stringify({}, null, 2), 'utf-8');
-if (!fs.existsSync(sharedMerchantsFile)) fs.writeFileSync(sharedMerchantsFile, JSON.stringify([], null, 2), 'utf-8');
-if (!fs.existsSync(sharedProductsFile)) fs.writeFileSync(sharedProductsFile, JSON.stringify([], null, 2), 'utf-8');
+if (!fs.existsSync(sharedMerchantsFile)) {
+  writeJsonFile(sharedMerchantsFile, MERCHANTS_DATA);
+}
+if (!fs.existsSync(sharedProductsFile)) {
+  writeJsonFile(sharedProductsFile, INITIAL_PRODUCTS);
+}
 if (!fs.existsSync(sharedTelemetryFile)) fs.writeFileSync(sharedTelemetryFile, JSON.stringify([], null, 2), 'utf-8');
 
 const MIME_TYPES = {
@@ -50,11 +55,21 @@ const MIME_TYPES = {
 function readJsonFile(filePath, fallback = []) {
   try {
     if (fs.existsSync(filePath)) {
-      return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+      const content = fs.readFileSync(filePath, 'utf-8');
+      if (content && content.trim()) {
+        const parsed = JSON.parse(content);
+        if (Array.isArray(parsed)) {
+          if (filePath === sharedMerchantsFile && parsed.length === 0) return MERCHANTS_DATA;
+          if (filePath === sharedProductsFile && parsed.length === 0) return INITIAL_PRODUCTS;
+        }
+        return parsed;
+      }
     }
   } catch (err) {
     console.warn(`[Hostinger Server] Error reading ${filePath}:`, err.message);
   }
+  if (filePath === sharedMerchantsFile) return MERCHANTS_DATA;
+  if (filePath === sharedProductsFile) return INITIAL_PRODUCTS;
   return fallback;
 }
 

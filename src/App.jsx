@@ -120,9 +120,15 @@ function MainContent() {
 
   // 1. PURE SHOPIFY-STYLE SUBDOMAIN BOUTIQUE MODE
   // When accessed via subdomain (e.g. drip-fit.egyptian-commerce.com or ?subdomain=talieska)
+  // OR when viewing any merchant storefront directly (/store/:slug)
   // We ONLY render the merchant's isolated boutique, its cart, checkout, and product details.
   // NO platform Header, NO bottom discovery navigation!
-  if (isSubdomainMode) {
+  const isIsolatedBoutique = isSubdomainMode || 
+    activeTab === 'storefront' || 
+    activeTab === 'merchant-storefront' || 
+    (typeof window !== 'undefined' && window.location.pathname.startsWith('/store'));
+
+  if (isIsolatedBoutique) {
     const renderSubdomainScreen = () => {
       switch (activeTab) {
         case 'product':
@@ -155,6 +161,17 @@ function MainContent() {
               <MerchantDashboard />
             </ProtectedRoute>
           );
+        case 'reels':
+          if (!isSubdomainMode) {
+            return <DiscoverReels />;
+          }
+          return <MerchantStorefront />;
+        case 'shop':
+        case 'marketplace':
+          if (!isSubdomainMode) {
+            return <Marketplace />;
+          }
+          return <MerchantStorefront />;
         case 'storefront':
         default:
           return <MerchantStorefront />;

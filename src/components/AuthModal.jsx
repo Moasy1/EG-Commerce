@@ -389,15 +389,24 @@ export default function AuthModal() {
                   Active (SSL)
                 </span>
               </div>
-              <div className="text-emerald-300 font-bold text-sm break-all flex items-center justify-between gap-2">
-                <span>https://{provisionedStore.subdomain}</span>
+              <div className="text-emerald-300 font-bold text-sm break-all flex items-center justify-between gap-2 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
+                <a 
+                  href={`https://${provisionedStore.subdomain}`} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="hover:underline flex items-center gap-1.5 text-emerald-300 font-bold text-xs sm:text-sm"
+                  title={isAr ? 'فتح الرابط في نافذة جديدة' : 'Open in new tab'}
+                >
+                  <span>https://{provisionedStore.subdomain}</span>
+                  <span className="material-symbols-outlined text-sm text-emerald-400">open_in_new</span>
+                </a>
                 <button
                   type="button"
                   onClick={() => {
                     navigator.clipboard.writeText(`https://${provisionedStore.subdomain}`);
                     alert(isAr ? 'تم نسخ الرابط بنجاح!' : 'Subdomain link copied to clipboard!');
                   }}
-                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors shrink-0"
                   title={isAr ? 'نسخ الرابط' : 'Copy Link'}
                 >
                   <span className="material-symbols-outlined text-sm">content_copy</span>
@@ -415,35 +424,49 @@ export default function AuthModal() {
             </div>
 
             {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsAuthModalOpen(false);
-                  if (openStorefront) {
-                    openStorefront(provisionedStore.storeSlug);
-                  } else if (setActiveTab) {
-                    setActiveTab('storefront', { storeSlug: provisionedStore.storeSlug });
-                  }
-                }}
-                className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-xs sm:text-sm hover:brightness-110 shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2"
+            <div className="flex flex-col gap-2 pt-2">
+              <a
+                href={`https://${provisionedStore.subdomain}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setIsAuthModalOpen(false)}
+                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-xs sm:text-sm hover:brightness-110 shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
-                <span className="material-symbols-outlined text-base">storefront</span>
-                <span>{isAr ? 'افتح متجرك المستقل الآن' : 'Launch My Storefront'}</span>
-              </button>
+                <span className="material-symbols-outlined text-base">open_in_new</span>
+                <span>{isAr ? 'زيارة الموقع المستقل بالنطاق الخاص ↗' : 'Visit Independent Subdomain Store ↗'}</span>
+              </a>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setIsAuthModalOpen(false);
-                  if (setActiveTab) {
-                    setActiveTab('merchant-dashboard');
-                  }
-                }}
-                className="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition-all"
-              >
-                {isAr ? 'لوحة تحكم التاجر' : 'Merchant Dashboard'}
-              </button>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsAuthModalOpen(false);
+                    if (openStorefront) {
+                      openStorefront(provisionedStore.storeSlug);
+                    } else if (setActiveTab) {
+                      setActiveTab('storefront', { storeSlug: provisionedStore.storeSlug });
+                    }
+                  }}
+                  className="flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 border border-slate-700"
+                >
+                  <span className="material-symbols-outlined text-base">storefront</span>
+                  <span>{isAr ? 'معاينة المتجر الفورية' : 'Instant Storefront Preview'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsAuthModalOpen(false);
+                    if (setActiveTab) {
+                      setActiveTab('merchant-dashboard');
+                    }
+                  }}
+                  className="flex-1 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2"
+                >
+                  <span className="material-symbols-outlined text-base">dashboard</span>
+                  <span>{isAr ? 'لوحة تحكم التاجر' : 'Merchant Dashboard'}</span>
+                </button>
+              </div>
             </div>
           </div>
         ) : (

@@ -851,11 +851,21 @@ export function AppProvider({ children }) {
     const detected = detectSubdomain();
     if (detected.isSubdomain) {
       setIsSubdomainMode(true);
-      if (detected.merchantId) {
+      const mSlug = (detected.merchantSlug || '').toLowerCase().trim();
+      const match = (merchants || []).find(m => 
+        (m.slug && m.slug.toLowerCase() === mSlug) || 
+        (m.id && m.id.toLowerCase() === mSlug) ||
+        (m.subdomain && m.subdomain.toLowerCase().includes(mSlug))
+      );
+      if (match) {
+        setSelectedMerchantId(match.id);
+        setActiveStoreSlug(match.slug);
+      } else if (detected.merchantId) {
         setSelectedMerchantId(detected.merchantId);
-      }
-      if (detected.merchantSlug) {
+        if (detected.merchantSlug) setActiveStoreSlug(detected.merchantSlug);
+      } else if (detected.merchantSlug) {
         setActiveStoreSlug(detected.merchantSlug);
+        setSelectedMerchantId(`m-${detected.merchantSlug}`);
       }
     }
   }, [merchants]);

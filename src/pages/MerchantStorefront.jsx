@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { ReelsService } from '../services/ReelsService';
 import sharedReelsData from '../../data/shared_reels.json';
+import PageBuilderRenderer from '../builder/components/PageBuilderRenderer.jsx';
+import { ThemeStoreService } from '../builder/services/ThemeStoreService.js';
 
 export default function MerchantStorefront() {
   const {
@@ -254,6 +256,36 @@ export default function MerchantStorefront() {
     : 'text-on-surface-variant';
 
   const fontClass = fontFamily === 'serif' ? 'font-serif' : 'font-sans';
+
+  // Builder Data from ThemeStoreService or merchant record
+  const [builderData, setBuilderData] = useState(() => {
+    return currentMerchant?.builderData || ThemeStoreService.getThemeData(currentMerchant?.slug || currentMerchant?.id, currentMerchant);
+  });
+
+  useEffect(() => {
+    if (currentMerchant?.slug || currentMerchant?.id) {
+      const data = currentMerchant.builderData || ThemeStoreService.getThemeData(currentMerchant.slug || currentMerchant.id, currentMerchant);
+      setBuilderData(data);
+
+      ThemeStoreService.loadMerchantTheme(currentMerchant.slug || currentMerchant.id, currentMerchant).then(fresh => {
+        if (fresh && fresh.pages) {
+          setBuilderData(fresh);
+        }
+      });
+    }
+
+    const handleThemeUpdate = (e) => {
+      const detail = e.detail;
+      if (detail && (detail.slug === currentMerchant?.slug || detail.slug === currentMerchant?.id)) {
+        if (detail.builderData) {
+          setBuilderData(detail.builderData);
+        }
+      }
+    };
+
+    window.addEventListener('eg_theme_updated', handleThemeUpdate);
+    return () => window.removeEventListener('eg_theme_updated', handleThemeUpdate);
+  }, [currentMerchant?.slug, currentMerchant?.id, currentMerchant?.builderData]);
 
   // Storefront navigation state
   const [storeView, setStoreView] = useState('home'); // 'home' | 'about'
@@ -671,7 +703,26 @@ export default function MerchantStorefront() {
         {/* ========================================================================= */}
         {storeView === 'home' && (
           <>
-            {/* SECTION 1: HERO SECTION (Supports 3 distinct styles: wide_cinema, split_editorial, minimal_card) */}
+            {builderData?.pages?.home?.sections && builderData.pages.home.sections.length > 0 ? (
+              <div className="space-y-6">
+                <PageBuilderRenderer
+                  sections={builderData.pages.home.sections}
+                  theme={builderData.theme || {}}
+                  merchant={currentMerchant}
+                  products={merchantProducts}
+                  locale="ar"
+                  onAddToCart={(p) => {
+                    if (openQuickBuy) {
+                      openQuickBuy(p);
+                    } else if (openProductDetail) {
+                      openProductDetail(p);
+                    }
+                  }}
+                />
+              </div>
+            ) : (
+              <>
+                {/* SECTION 1: HERO SECTION (Supports 3 distinct styles: wide_cinema, split_editorial, minimal_card) */}
             {showHeroBanner && (
               <>
                 {heroStyle === 'wide_cinema' && (
@@ -1453,6 +1504,8 @@ export default function MerchantStorefront() {
                 </div>
               </section>
             )}
+              </>
+            )}
           </>
         )}
 
@@ -1658,6 +1711,22 @@ export default function MerchantStorefront() {
             <span className="material-symbols-outlined text-[20px]">chat</span>
             <span className="text-xs font-bold hidden sm:inline">واتساب {currentMerchant.shortName}</span>
           </a>
+        </aside>
+      )}
+
+      {/* 10. Store Owner Quick Theme Studio Launcher */}
+      {canManageStore && (
+        <aside aria-label="تخصيص ثيم المتجر" className="fixed bottom-6 right-6 z-40 animate-fade-in">
+          <button
+            onClick={() => setActiveTab('merchant')}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-950/90 hover:bg-black text-white border border-emerald-500/50 shadow-2xl backdrop-blur-md transition-all hover:scale-105 active:scale-95 group cursor-pointer"
+            title="تخصيص المتجر في استوديو الثيمات المتقدم"
+          >
+            <span className="w-2 h-2 rounded-full bg-emerald-400 group-hover:animate-ping" />
+            <span className="material-symbols-outlined text-emerald-400 text-[18px]">palette</span>
+            <span className="text-xs font-bold hidden sm:inline">تخصيص المتجر (Theme Studio)</span>
+            <span className="text-xs font-bold sm:hidden">تخصيص</span>
+          </button>
         </aside>
       )}
     </div>

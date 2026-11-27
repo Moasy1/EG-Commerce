@@ -3,6 +3,8 @@ import { useApp, MERCHANTS_DATA } from '../../context/AppContext';
 import { MerchantService } from '../../services/MerchantService';
 import EgLogo from '../common/EgLogo';
 import StorefrontThemeCustomizer from '../merchant/StorefrontThemeCustomizer';
+import VisualThemeEditor from '../../builder/components/VisualThemeEditor.jsx';
+import { ThemeStoreService } from '../../builder/services/ThemeStoreService.js';
 import ProductFormModal from '../merchant/ProductFormModal';
 import InvoiceModal from '../common/InvoiceModal';
 import NotificationCenter from '../common/NotificationCenter';
@@ -10,7 +12,7 @@ import { printOrderInvoice } from '../../utils/invoiceGenerator';
 import MerchantCampaign from '../../pages/MerchantCampaign';
 import sharedReelsData from '../../../data/shared_reels.json';
 
-export default function DesktopSellerDashboard() {
+export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
   const { 
     setActiveTab, 
     orders, 
@@ -26,8 +28,16 @@ export default function DesktopSellerDashboard() {
     unreadNotifications,
     refreshNotificationCount
   } = useApp();
-  const [activeNav, setActiveNav] = useState('dashboard');
+  const [activeNav, setActiveNav] = useState(initialNav);
+  const [designMode, setDesignMode] = useState('visual_studio'); // 'visual_studio' | 'quick_settings'
+  const [isFullScreenEditor, setIsFullScreenEditor] = useState(false);
   const [contentSubTab, setContentSubTab] = useState('reels'); // 'reels' | 'images'
+
+  useEffect(() => {
+    if (initialNav) {
+      setActiveNav(initialNav);
+    }
+  }, [initialNav]);
   const [selectedImagePreview, setSelectedImagePreview] = useState(null);
   const [copiedMediaUrl, setCopiedMediaUrl] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -1321,8 +1331,149 @@ export default function DesktopSellerDashboard() {
           })()}
 
           {activeNav === 'storefront_design' && (
-            <div className="bg-white rounded-3xl border border-gray-200 overflow-hidden shadow-xs">
-              <StorefrontThemeCustomizer />
+            <div className="space-y-4">
+              {/* Studio Subnav Header */}
+              <div className="bg-white rounded-2xl border border-gray-200 p-3 shadow-xs flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-500 text-slate-950 flex items-center justify-center shadow-sm">
+                    <span className="material-symbols-outlined text-[20px]">palette</span>
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
+                      <span>استوديو تخصيص واجهة المتجر</span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        Shopify Experience
+                      </span>
+                    </h3>
+                    <p className="text-[11px] text-gray-500">
+                      صمم متجرك بصرياً، رتب الأقسام، وخصص الألوان والخطوط مع معاينة فورية
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 flex-wrap">
+                  {/* Mode switcher tabs */}
+                  <div className="flex items-center bg-gray-100 p-1 rounded-xl text-xs font-bold">
+                    <button
+                      onClick={() => setDesignMode('visual_studio')}
+                      className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
+                        designMode === 'visual_studio'
+                          ? 'bg-white text-slate-900 shadow-xs'
+                          : 'text-gray-500 hover:text-slate-900'
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[15px]">design_services</span>
+                      <span>محرر الصفحات المرئي</span>
+                    </button>
+                    <button
+                      onClick={() => setDesignMode('quick_settings')}
+                      className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
+                        designMode === 'quick_settings'
+                          ? 'bg-white text-slate-900 shadow-xs'
+                          : 'text-gray-500 hover:text-slate-900'
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[15px]">tune</span>
+                      <span>إعدادات الهوية السريعة</span>
+                    </button>
+                  </div>
+
+                  {/* Fullscreen Button */}
+                  {designMode === 'visual_studio' && (
+                    <button
+                      onClick={() => setIsFullScreenEditor(true)}
+                      className="px-3 py-1.5 rounded-xl border border-gray-200 hover:bg-gray-50 text-slate-700 text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs"
+                      title="فتح المحرر في وضع ملء الشاشة الكاملة"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">fullscreen</span>
+                      <span>شاشة كاملة</span>
+                    </button>
+                  )}
+
+                  {/* Open Live Store Button */}
+                  <button
+                    onClick={() => {
+                      const url = currentMerchant?.slug 
+                        ? `/store/${currentMerchant.slug}` 
+                        : (currentMerchant?.subdomain ? `https://${currentMerchant.subdomain}` : '/');
+                      window.open(url, '_blank', 'noopener,noreferrer');
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs"
+                    title="فتح المتجر الحي في تبويب جديد"
+                  >
+                    <span className="material-symbols-outlined text-[15px]">open_in_new</span>
+                    <span>معاينة المتجر الحي</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Design Content */}
+              {designMode === 'visual_studio' ? (
+                <div className="bg-white rounded-3xl border border-gray-200 overflow-hidden shadow-xs min-h-[700px]">
+                  <VisualThemeEditor
+                    merchant={currentMerchant}
+                    products={merchantProducts}
+                    locale="ar"
+                    onSave={async (savedData) => {
+                      await ThemeStoreService.saveMerchantTheme(currentMerchant?.slug || currentMerchant?.id, savedData);
+                      if (updateMerchant && currentMerchant?.id) {
+                        await updateMerchant(currentMerchant.id, {
+                          builderData: savedData,
+                          themeConfig: {
+                            ...(currentMerchant.themeConfig || {}),
+                            accentColor: savedData.theme?.colors?.accent || currentMerchant.themeConfig?.accentColor,
+                            themeMode: savedData.theme?.mode || currentMerchant.themeConfig?.themeMode
+                          }
+                        });
+                      }
+                    }}
+                  />
+                </div>
+              ) : (
+                <div className="bg-white rounded-3xl border border-gray-200 overflow-hidden shadow-xs">
+                  <StorefrontThemeCustomizer />
+                </div>
+              )}
+
+              {/* Fullscreen Modal Overlay */}
+              {isFullScreenEditor && (
+                <div className="fixed inset-0 z-[100] bg-slate-950 flex flex-col animate-fade-in">
+                  <div className="bg-slate-900 border-b border-slate-800 px-4 py-2 flex items-center justify-between text-white text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="font-bold">استوديو الثيمات المباشر • {currentMerchant?.name || 'متجري'}</span>
+                    </div>
+                    <button
+                      onClick={() => setIsFullScreenEditor(false)}
+                      className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1 border border-slate-700"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">fullscreen_exit</span>
+                      <span>إنهاء ملء الشاشة</span>
+                    </button>
+                  </div>
+                  <div className="flex-1 overflow-hidden">
+                    <VisualThemeEditor
+                      merchant={currentMerchant}
+                      products={merchantProducts}
+                      locale="ar"
+                      onSave={async (savedData) => {
+                        await ThemeStoreService.saveMerchantTheme(currentMerchant?.slug || currentMerchant?.id, savedData);
+                        if (updateMerchant && currentMerchant?.id) {
+                          await updateMerchant(currentMerchant.id, {
+                            builderData: savedData,
+                            themeConfig: {
+                              ...(currentMerchant.themeConfig || {}),
+                              accentColor: savedData.theme?.colors?.accent || currentMerchant.themeConfig?.accentColor,
+                              themeMode: savedData.theme?.mode || currentMerchant.themeConfig?.themeMode
+                            }
+                          });
+                        }
+                      }}
+                      onClose={() => setIsFullScreenEditor(false)}
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

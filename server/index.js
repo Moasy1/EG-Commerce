@@ -686,6 +686,61 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // 8c. Hostinger Theme Studio API: GET & POST /api/merchants/theme
+  if (pathname === '/api/merchants/theme') {
+    const merchantsStore = readJsonFile(sharedMerchantsFile, []);
+    const searchParams = parsedUrl.searchParams;
+    const querySlug = (searchParams.get('slug') || '').toLowerCase().trim();
+
+    if (req.method === 'GET') {
+      const match = merchantsStore.find(m => m.slug?.toLowerCase() === querySlug || m.id === querySlug);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({
+        ok: true,
+        slug: querySlug,
+        builderData: match?.builderData || null
+      }));
+      return;
+    }
+
+    if (req.method === 'POST') {
+      try {
+        const body = await parseBody(req);
+        const targetSlug = (body.slug || querySlug || '').toLowerCase().trim();
+        const builderData = body.builderData;
+
+        if (!targetSlug) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Store slug is required' }));
+          return;
+        }
+
+        const updatedMerchants = merchantsStore.map(m => {
+          if (m.slug?.toLowerCase() === targetSlug || m.id === targetSlug) {
+            return {
+              ...m,
+              builderData,
+              themeConfig: {
+                ...(m.themeConfig || {}),
+                accentColor: builderData?.announcementBar?.bgColor || m.themeConfig?.accentColor
+              }
+            };
+          }
+          return m;
+        });
+
+        writeJsonFile(sharedMerchantsFile, updatedMerchants);
+        console.log(`[Theme Studio API] ✅ Saved builder layout for store: ${targetSlug}`);
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: true, slug: targetSlug, message: 'Theme saved successfully' }));
+      } catch (err) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+      }
+      return;
+    }
+  }
+
   // 9. Hostinger API: GET & POST /api/products
   if (pathname === '/api/products') {
     const productsStore = readJsonFile(sharedProductsFile, []);

@@ -536,6 +536,47 @@ export function crossDeviceApiPlugin() {
       return;
     }
 
+    // 12. GET & POST /api/merchants/theme (Theme Studio API)
+    if (pathname === '/api/merchants/theme') {
+      const merchantsStore = readJson(SHARED_MERCHANTS_FILE, []);
+      const searchParams = parsedUrl.searchParams;
+      const querySlug = (searchParams.get('slug') || '').toLowerCase().trim();
+
+      if (req.method === 'GET') {
+        const match = merchantsStore.find(m => m.slug?.toLowerCase() === querySlug || m.id === querySlug);
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({
+          ok: true,
+          slug: querySlug,
+          builderData: match?.builderData || null
+        }));
+        return;
+      }
+
+      if (req.method === 'POST') {
+        try {
+          const body = await parseBody(req);
+          const targetSlug = (body.slug || querySlug || '').toLowerCase().trim();
+          const builderData = body.builderData;
+
+          const updatedMerchants = merchantsStore.map(m => {
+            if (m.slug?.toLowerCase() === targetSlug || m.id === targetSlug) {
+              return { ...m, builderData };
+            }
+            return m;
+          });
+
+          writeJson(SHARED_MERCHANTS_FILE, updatedMerchants);
+          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ ok: true, slug: targetSlug, message: 'Theme saved' }));
+        } catch (err) {
+          res.writeHead(500, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: err.message }));
+        }
+        return;
+      }
+    }
+
     // Not handled by our custom API
     next();
   };

@@ -88,6 +88,7 @@ export default function MerchantDashboard() {
 
   // Subtab navigation: overview, products, orders, theme, campaigns
   const [activeSubTab, setActiveSubTab] = useState('overview');
+  const [desktopNav, setDesktopNav] = useState('dashboard');
   const [overviewViewMode, setOverviewViewMode] = useState('desktop_screen'); // 'desktop_screen' | 'saas_analytics'
   const [selectedTimeframe, setSelectedTimeframe] = useState('7d'); // 'today' | '7d' | '30d'
 
@@ -236,6 +237,19 @@ export default function MerchantDashboard() {
           {/* Quick Action CTAs */}
           <div className="flex items-center gap-2">
             <button
+              onClick={() => {
+                setActiveSubTab('overview');
+                setDesktopNav('storefront_design');
+              }}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold transition-all shadow-xs"
+              title="تخصيص واجهة المتجر واستوديو الثيمات (Shopify Theme Studio)"
+            >
+              <span className="material-symbols-outlined text-[16px]">palette</span>
+              <span className="hidden sm:inline">استوديو الثيمات</span>
+              <span className="sm:hidden">الثيم</span>
+            </button>
+
+            <button
               onClick={() => navigateToProfile(currentMerchant?.slug || 'drip-fit')}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface border border-surface-container-high text-xs font-bold transition-all shadow-xs"
               title="معاينة الملف الاجتماعي (Instagram Profile)"
@@ -301,7 +315,7 @@ export default function MerchantDashboard() {
             </div>
           </div>
         ) : (
-          <DesktopSellerDashboard />
+          <DesktopSellerDashboard initialNav={desktopNav} />
         )}
       </main>
 

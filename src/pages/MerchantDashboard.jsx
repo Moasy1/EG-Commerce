@@ -139,7 +139,10 @@ export default function MerchantDashboard() {
   };
 
   const handleDeleteProduct = (productId) => {
-    if (window.confirm('هل أنت متأكد من حذف هذا المنتج من كتالوج المتجر؟')) {
+    const confirmMsg = isAr
+      ? 'هل أنت متأكد من حذف هذا المنتج من كتالوج المتجر؟'
+      : 'Are you sure you want to delete this product from your catalog?';
+    if (window.confirm(confirmMsg)) {
       deleteProduct(productId);
     }
   };
@@ -190,7 +193,7 @@ export default function MerchantDashboard() {
   ];
 
   return (
-    <div className="w-full min-h-screen bg-surface text-on-surface flex flex-col pb-28 md:pb-0">
+    <div className="w-full min-h-screen bg-surface text-on-surface flex flex-col pb-28 md:pb-0" dir={isAr ? 'rtl' : 'ltr'}>
       {/* 1. Top Merchant SaaS Header (Kept for Store Switching & CTAs) */}
       <div className="w-full bg-surface-container-lowest border-b border-surface-container-high py-3 px-4 md:px-8">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
@@ -229,7 +232,7 @@ export default function MerchantDashboard() {
               <div className="flex items-center gap-2 text-[11px] text-on-surface-variant font-mono">
                 <span className="text-secondary">{currentMerchant?.subdomain || `${currentMerchant?.slug || 'store'}.egyptian-commerce.com`}</span>
                 <span className="hidden md:inline">•</span>
-                <span className="hidden md:inline">باقة Growth 🚀</span>
+                <span className="hidden md:inline">{isAr ? 'باقة Growth 🚀' : 'Growth Plan 🚀'}</span>
               </div>
             </div>
           </div>
@@ -252,10 +255,10 @@ export default function MerchantDashboard() {
             <button
               onClick={() => navigateToProfile(currentMerchant?.slug || 'drip-fit')}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface border border-surface-container-high text-xs font-bold transition-all shadow-xs"
-              title="معاينة الملف الاجتماعي (Instagram Profile)"
+              title={isAr ? 'معاينة الملف الاجتماعي (Instagram Profile)' : 'Preview Social Profile'}
             >
               <span className="material-symbols-outlined text-[16px] text-rose-500">account_circle</span>
-              <span className="hidden sm:inline">الملف الاجتماعي</span>
+              <span className="hidden sm:inline">{isAr ? 'الملف الاجتماعي' : 'Social Profile'}</span>
             </button>
 
             <button
@@ -264,7 +267,7 @@ export default function MerchantDashboard() {
               className="hidden md:flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface border border-surface-container-high text-xs font-bold transition-all shadow-xs"
             >
               <span className="material-symbols-outlined text-[16px] text-primary">storefront</span>
-              <span>عرض المتجر</span>
+              <span>{isAr ? 'عرض المتجر' : 'View Storefront'}</span>
             </button>
 
             <button
@@ -272,8 +275,8 @@ export default function MerchantDashboard() {
               className="flex items-center gap-1.5 px-3 py-1.5 md:px-4 rounded-xl bg-[#d00000] text-white text-xs font-bold hover:brightness-110 transition-all shadow-xs"
             >
               <span className="material-symbols-outlined text-[16px]">video_call</span>
-              <span className="hidden md:inline">رفع فيديو ومعاينة 9:16</span>
-              <span className="md:hidden">إضافة فيديو</span>
+              <span className="hidden md:inline">{isAr ? 'رفع فيديو ومعاينة 9:16' : 'Upload Video (9:16)'}</span>
+              <span className="md:hidden">{isAr ? 'إضافة فيديو' : 'Add Video'}</span>
             </button>
 
             <button
@@ -281,8 +284,8 @@ export default function MerchantDashboard() {
               className="flex items-center gap-1.5 px-3 py-1.5 md:px-3.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface border border-surface-container-high text-xs font-bold transition-all shadow-xs"
             >
               <span className="material-symbols-outlined text-[16px]">add_box</span>
-              <span className="hidden md:inline">نموذج سريع</span>
-              <span className="md:hidden">منتج</span>
+              <span className="hidden md:inline">{isAr ? 'نموذج سريع' : 'Quick Product'}</span>
+              <span className="md:hidden">{isAr ? 'منتج' : 'Product'}</span>
             </button>
           </div>
         </div>
@@ -294,11 +297,14 @@ export default function MerchantDashboard() {
         {themeSavedToast && (
           <div className="m-4 p-3.5 rounded-2xl bg-tertiary/15 border border-tertiary/30 text-tertiary text-xs font-bold flex items-center gap-2 animate-fade-in max-w-7xl mx-auto w-full">
             <span className="material-symbols-outlined text-[18px]">check_circle</span>
-            <span>تم حفظ ونشر إعدادات المتجر وهوية الثيم على السيرفر الحي بنجاح! 🚀</span>
+            <span>
+              {isAr
+                ? 'تم حفظ ونشر إعدادات المتجر وهوية الثيم على السيرفر الحي بنجاح! 🚀'
+                : 'Store settings and theme identity saved and published live! 🚀'}
+            </span>
           </div>
         )}
 
-        {/* If the user clicked "رفع فيديو", show the studio, otherwise show the unified dashboard */}
         {activeSubTab === 'add_product_tab' ? (
           <div className="max-w-7xl mx-auto w-full px-4 md:px-8 py-6">
             <div className="flex items-center gap-4 mb-4">
@@ -306,9 +312,11 @@ export default function MerchantDashboard() {
                 onClick={() => setActiveSubTab('overview')}
                 className="w-8 h-8 flex items-center justify-center rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface transition-colors"
               >
-                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                <span className="material-symbols-outlined text-[18px]">{isAr ? 'arrow_forward' : 'arrow_back'}</span>
               </button>
-              <h2 className="text-xl font-bold text-on-surface">استوديو رفع المحتوى 9:16</h2>
+              <h2 className="text-xl font-bold text-on-surface">
+                {isAr ? 'استوديو رفع المحتوى 9:16' : '9:16 Content Upload Studio'}
+              </h2>
             </div>
             <div className="bg-surface-container-lowest rounded-3xl border border-surface-container-high shadow-xs overflow-hidden">
               <AddProductStudio />

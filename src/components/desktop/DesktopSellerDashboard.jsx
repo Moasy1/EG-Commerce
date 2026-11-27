@@ -223,9 +223,12 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
   ] : [];
 
   return (
-    <div className="w-full bg-white text-slate-900 flex flex-col md:flex-row font-sans min-h-[640px] md:h-auto overflow-hidden select-none text-right" dir="rtl">
-      {/* 1. RIGHT SIDEBAR (RTL - Desktop Only) */}
-      <aside className="hidden md:flex w-48 bg-gray-50/80 border-l border-gray-200/80 p-3.5 flex-col justify-between shrink-0">
+    <div
+      className={`w-full bg-white text-slate-900 flex flex-col md:flex-row font-sans min-h-[640px] md:h-auto overflow-hidden select-none ${isAr ? 'text-right' : 'text-left'}`}
+      dir={isAr ? 'rtl' : 'ltr'}
+    >
+      {/* 1. SIDEBAR (Desktop Only) */}
+      <aside className={`hidden md:flex w-48 bg-gray-50/80 ${isAr ? 'border-l' : 'border-r'} border-gray-200/80 p-3.5 flex-col justify-between shrink-0`}>
         <div className="space-y-4">
           <div className="flex items-center gap-2 px-2 py-1 cursor-pointer" onClick={() => setActiveTab('reels')}>
             <EgLogo className="w-7 h-7" color="#d00000" />
@@ -234,15 +237,15 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
 
           <nav className="space-y-1 text-xs font-bold">
             {[
-              { id: 'dashboard', label: 'لوحة التحكم', icon: 'dashboard' },
-              { id: 'products', label: 'المنتجات', icon: 'inventory_2' },
-              { id: 'orders', label: 'الطلبات', icon: 'receipt_long' },
-              { id: 'customers', label: 'العملاء', icon: 'group' },
-              { id: 'content', label: 'المحتوى', icon: 'smart_display' },
-              { id: 'analytics', label: 'التحليلات', icon: 'trending_up' },
-              { id: 'storefront_design', label: 'تخصيص المتجر', icon: 'palette' },
-              { id: 'marketing', label: 'التسويق', icon: 'campaign' },
-              { id: 'settings', label: 'الإعدادات', icon: 'settings' },
+              { id: 'dashboard', label: isAr ? 'لوحة التحكم' : 'Dashboard', icon: 'dashboard' },
+              { id: 'products', label: isAr ? 'المنتجات' : 'Products', icon: 'inventory_2' },
+              { id: 'orders', label: isAr ? 'الطلبات' : 'Orders', icon: 'receipt_long' },
+              { id: 'customers', label: isAr ? 'العملاء' : 'Customers', icon: 'group' },
+              { id: 'content', label: isAr ? 'المحتوى' : 'Content', icon: 'smart_display' },
+              { id: 'analytics', label: isAr ? 'التحليلات' : 'Analytics', icon: 'trending_up' },
+              { id: 'storefront_design', label: isAr ? 'تخصيص المتجر' : 'Theme Studio', icon: 'palette' },
+              { id: 'marketing', label: isAr ? 'التسويق' : 'Marketing', icon: 'campaign' },
+              { id: 'settings', label: isAr ? 'الإعدادات' : 'Settings', icon: 'settings' },
             ].map((item) => (
               <button
                 key={item.id}
@@ -260,9 +263,9 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
           </nav>
         </div>
 
-        <div className="p-2.5 rounded-xl bg-gray-100/80 border border-gray-200 text-right">
-          <span className="text-[10px] text-gray-500 block">المتجر الحالي:</span>
-          <span className="text-xs font-bold text-slate-800">{currentMerchant?.name || 'متجري'}</span>
+        <div className={`p-2.5 rounded-xl bg-gray-100/80 border border-gray-200 ${isAr ? 'text-right' : 'text-left'}`}>
+          <span className="text-[10px] text-gray-500 block">{isAr ? 'المتجر الحالي:' : 'Active Store:'}</span>
+          <span className="text-xs font-bold text-slate-800">{currentMerchant?.name || (isAr ? 'متجري' : 'My Store')}</span>
         </div>
       </aside>
 
@@ -270,14 +273,15 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
       <div className="md:hidden flex flex-col shrink-0 bg-white border-b border-gray-200/80 sticky top-0 z-20 shadow-sm">
         <div className="flex overflow-x-auto no-scrollbar py-2 px-4 gap-2 hide-scroll">
           {[
-            { id: 'dashboard', label: 'لوحة التحكم', icon: 'dashboard' },
-            { id: 'products', label: 'المنتجات', icon: 'inventory_2' },
-            { id: 'orders', label: 'الطلبات', icon: 'receipt_long' },
-            { id: 'customers', label: 'العملاء', icon: 'group' },
-            { id: 'content', label: 'المحتوى', icon: 'smart_display' },
-            { id: 'analytics', label: 'التحليلات', icon: 'trending_up' },
-            { id: 'marketing', label: 'التسويق', icon: 'campaign' },
-            { id: 'settings', label: 'الإعدادات', icon: 'settings' },
+            { id: 'dashboard', label: isAr ? 'لوحة التحكم' : 'Dashboard', icon: 'dashboard' },
+            { id: 'products', label: isAr ? 'المنتجات' : 'Products', icon: 'inventory_2' },
+            { id: 'orders', label: isAr ? 'الطلبات' : 'Orders', icon: 'receipt_long' },
+            { id: 'customers', label: isAr ? 'العملاء' : 'Customers', icon: 'group' },
+            { id: 'content', label: isAr ? 'المحتوى' : 'Content', icon: 'smart_display' },
+            { id: 'analytics', label: isAr ? 'التحليلات' : 'Analytics', icon: 'trending_up' },
+            { id: 'storefront_design', label: isAr ? 'تخصيص المتجر' : 'Theme Studio', icon: 'palette' },
+            { id: 'marketing', label: isAr ? 'التسويق' : 'Marketing', icon: 'campaign' },
+            { id: 'settings', label: isAr ? 'الإعدادات' : 'Settings', icon: 'settings' },
           ].map((item) => (
             <button
               key={item.id}
@@ -300,8 +304,12 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
         {/* Top Header Bar */}
         <div className="px-4 md:px-6 py-3 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <h1 className="text-lg font-black text-slate-900">لوحة التاجر</h1>
-            <p className="text-xs text-gray-500">تابع أداء متجرك، وأدر منتجاتك، وحقق المزيد من المبيعات</p>
+            <h1 className="text-lg font-black text-slate-900">{isAr ? 'لوحة التاجر' : 'Seller Hub'}</h1>
+            <p className="text-xs text-gray-500">
+              {isAr
+                ? 'تابع أداء متجرك، وأدر منتجاتك، وحقق المزيد من المبيعات'
+                : 'Track store performance, manage products, and grow your sales'}
+            </p>
           </div>
 
           <div className="flex items-center gap-4">
@@ -311,9 +319,9 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
               onChange={(e) => setTimeframe(e.target.value)}
               className="px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 text-xs font-bold text-gray-700 cursor-pointer focus:outline-none"
             >
-              <option value="اليوم">اليوم</option>
-              <option value="الأسبوع الماضي">الأسبوع الماضي</option>
-              <option value="آخر 30 يوماً">آخر 30 يوماً</option>
+              <option value="اليوم">{isAr ? 'اليوم' : 'Today'}</option>
+              <option value="الأسبوع الماضي">{isAr ? 'الأسبوع الماضي' : 'Last 7 Days'}</option>
+              <option value="آخر 30 يوماً">{isAr ? 'آخر 30 يوماً' : 'Last 30 Days'}</option>
             </select>
 
             {/* Notifications & Chat */}
@@ -322,7 +330,7 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                 ref={notifBtnRef}
                 onClick={() => setIsNotifOpen(!isNotifOpen)}
                 className="relative p-1 text-gray-500 hover:text-[#d00000] transition-colors"
-                title="تنبيهات المتجر والطلبات"
+                title={isAr ? 'تنبيهات المتجر والطلبات' : 'Store & Order Notifications'}
               >
                 <span className="material-symbols-outlined text-[20px]">notifications</span>
                 {unreadNotifications > 0 && (
@@ -346,10 +354,12 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
             </button>
 
             {/* Profile */}
-            <div className="flex items-center gap-2 pr-2 border-r border-gray-200">
-              <div className="text-right">
-                <span className="text-xs font-bold text-slate-900 block leading-tight">أهلاً {user?.name || currentMerchant?.name || 'التاجر'}</span>
-                <span className="text-[10px] text-gray-500 block">تاجر معتمد</span>
+            <div className={`flex items-center gap-2 ${isAr ? 'pr-2 border-r' : 'pl-2 border-l'} border-gray-200`}>
+              <div className={isAr ? 'text-right' : 'text-left'}>
+                <span className="text-xs font-bold text-slate-900 block leading-tight">
+                  {isAr ? 'أهلاً' : 'Welcome'} {user?.name || currentMerchant?.name || (isAr ? 'التاجر' : 'Merchant')}
+                </span>
+                <span className="text-[10px] text-gray-500 block">{isAr ? 'تاجر معتمد' : 'Verified Seller'}</span>
               </div>
               <img src="/images/reels/reel_1.jpg" alt="User" className="w-8 h-8 rounded-full object-cover ring-1 ring-gray-300" />
             </div>
@@ -360,24 +370,24 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
         <div className="p-6 space-y-6">
           {activeNav === 'dashboard' && (
             <>
-              {/* 4 KPI Cards (Matching Image 2) */}
+              {/* 4 KPI Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                {/* KPI 1: إجمالي المبيعات */}
+                {/* KPI 1: Total Sales */}
                 <div className="p-4 rounded-2xl bg-white border border-gray-200/90 shadow-xs space-y-2 relative overflow-hidden">
                   <div className="flex items-center justify-between text-xs text-gray-500">
-                    <span className="font-bold">إجمالي المبيعات</span>
+                    <span className="font-bold">{isAr ? 'إجمالي المبيعات' : 'Total Revenue'}</span>
                     <span className="w-7 h-7 rounded-lg bg-red-50 text-[#d00000] flex items-center justify-center">
                       <span className="material-symbols-outlined text-[16px]">payments</span>
                     </span>
                   </div>
                   <div className="text-2xl font-black text-slate-900">
-                    284,750 <span className="text-xs font-bold text-gray-500">ج.م</span>
+                    284,750 <span className="text-xs font-bold text-gray-500">{isAr ? 'ج.م' : 'EGP'}</span>
                   </div>
                   {/* Sparkline & Growth */}
                   <div className="flex items-center justify-between pt-1">
                     <span className="text-[10px] text-emerald-600 font-bold flex items-center gap-0.5">
                       <span>18.5% ↑</span>
-                      <span className="text-gray-400 font-normal">مقارنة بالأسبوع الماضي</span>
+                      <span className="text-gray-400 font-normal">{isAr ? 'مقارنة بالأسبوع الماضي' : 'vs last week'}</span>
                     </span>
                     <svg className="w-16 h-5 text-[#d00000]" viewBox="0 0 60 20" fill="none">
                       <path d="M2 14 L15 16 L30 8 L45 11 L58 3" stroke="#d00000" strokeWidth="2" strokeLinecap="round" />
@@ -385,10 +395,10 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                   </div>
                 </div>
 
-                {/* KPI 2: إجمالي الطلبات */}
+                {/* KPI 2: Total Orders */}
                 <div className="p-4 rounded-2xl bg-white border border-gray-200/90 shadow-xs space-y-2 relative overflow-hidden">
                   <div className="flex items-center justify-between text-xs text-gray-500">
-                    <span className="font-bold">إجمالي الطلبات</span>
+                    <span className="font-bold">{isAr ? 'إجمالي الطلبات' : 'Total Orders'}</span>
                     <span className="w-7 h-7 rounded-lg bg-red-50 text-[#d00000] flex items-center justify-center">
                       <span className="material-symbols-outlined text-[16px]">shopping_cart</span>
                     </span>
@@ -399,7 +409,7 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                   <div className="flex items-center justify-between pt-1">
                     <span className="text-[10px] text-emerald-600 font-bold flex items-center gap-0.5">
                       <span>22.3% ↑</span>
-                      <span className="text-gray-400 font-normal">مقارنة بالأسبوع الماضي</span>
+                      <span className="text-gray-400 font-normal">{isAr ? 'مقارنة بالأسبوع الماضي' : 'vs last week'}</span>
                     </span>
                     <svg className="w-16 h-5 text-[#d00000]" viewBox="0 0 60 20" fill="none">
                       <path d="M2 16 L15 12 L30 14 L45 6 L58 2" stroke="#d00000" strokeWidth="2" strokeLinecap="round" />
@@ -407,10 +417,10 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                   </div>
                 </div>
 
-                {/* KPI 3: إجمالي المشاهدات */}
+                {/* KPI 3: Total Views */}
                 <div className="p-4 rounded-2xl bg-white border border-gray-200/90 shadow-xs space-y-2 relative overflow-hidden">
                   <div className="flex items-center justify-between text-xs text-gray-500">
-                    <span className="font-bold">إجمالي المشاهدات</span>
+                    <span className="font-bold">{isAr ? 'إجمالي المشاهدات' : 'Total Views'}</span>
                     <span className="w-7 h-7 rounded-lg bg-red-50 text-[#d00000] flex items-center justify-center">
                       <span className="material-symbols-outlined text-[16px]">visibility</span>
                     </span>
@@ -421,7 +431,7 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                   <div className="flex items-center justify-between pt-1">
                     <span className="text-[10px] text-emerald-600 font-bold flex items-center gap-0.5">
                       <span>37.8% ↑</span>
-                      <span className="text-gray-400 font-normal">مقارنة بالأسبوع الماضي</span>
+                      <span className="text-gray-400 font-normal">{isAr ? 'مقارنة بالأسبوع الماضي' : 'vs last week'}</span>
                     </span>
                     <svg className="w-16 h-5 text-[#d00000]" viewBox="0 0 60 20" fill="none">
                       <path d="M2 17 L15 13 L30 11 L45 5 L58 2" stroke="#d00000" strokeWidth="2" strokeLinecap="round" />
@@ -429,10 +439,10 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                   </div>
                 </div>
 
-                {/* KPI 4: معدل التحويل */}
+                {/* KPI 4: Conversion Rate */}
                 <div className="p-4 rounded-2xl bg-white border border-gray-200/90 shadow-xs space-y-2 relative overflow-hidden">
                   <div className="flex items-center justify-between text-xs text-gray-500">
-                    <span className="font-bold">معدل التحويل</span>
+                    <span className="font-bold">{isAr ? 'معدل التحويل' : 'Conversion Rate'}</span>
                     <span className="w-7 h-7 rounded-lg bg-red-50 text-[#d00000] flex items-center justify-center">
                       <span className="material-symbols-outlined text-[16px]">percent</span>
                     </span>
@@ -443,7 +453,7 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                   <div className="flex items-center justify-between pt-1">
                     <span className="text-[10px] text-emerald-600 font-bold flex items-center gap-0.5">
                       <span>0.8% ↑</span>
-                      <span className="text-gray-400 font-normal">مقارنة بالأسبوع الماضي</span>
+                      <span className="text-gray-400 font-normal">{isAr ? 'مقارنة بالأسبوع الماضي' : 'vs last week'}</span>
                     </span>
                     <svg className="w-16 h-5 text-[#d00000]" viewBox="0 0 60 20" fill="none">
                       <path d="M2 15 L15 14 L30 9 L45 8 L58 4" stroke="#d00000" strokeWidth="2" strokeLinecap="round" />
@@ -459,8 +469,8 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                 <div className="lg:col-span-7 bg-white rounded-3xl border border-gray-200 p-5 shadow-xs space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                      <h3 className="text-sm font-black text-slate-900">إدارة المنتجات</h3>
-                      <p className="text-xs text-gray-500">أضف وأدر منتجاتك بسهولة</p>
+                      <h3 className="text-sm font-black text-slate-900">{isAr ? 'إدارة المنتجات' : 'Product Management'}</h3>
+                      <p className="text-xs text-gray-500">{isAr ? 'أضف وأدر منتجاتك بسهولة' : 'Add and manage your catalog easily'}</p>
                     </div>
 
                     <div className="flex items-center gap-2">
@@ -469,7 +479,7 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                         className="px-3.5 py-2 rounded-xl bg-[#d00000] text-white text-xs font-bold shadow-xs hover:brightness-110 transition-all flex items-center gap-1.5"
                       >
                         <span className="material-symbols-outlined text-[16px]">video_call</span>
-                        <span>رفع فيديو منتج</span>
+                        <span>{isAr ? 'رفع فيديو منتج' : 'Upload Product Video'}</span>
                       </button>
                     </div>
                   </div>
@@ -481,21 +491,21 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="ابحث في المنتجات..."
+                      placeholder={isAr ? 'ابحث في المنتجات...' : 'Search products...'}
                       className="w-full bg-transparent focus:outline-none text-xs text-slate-800"
                     />
                   </div>
 
                   {/* Products Table */}
                   <div className="overflow-x-auto">
-                    <table className="w-full text-right text-xs">
+                    <table className={`w-full ${isAr ? 'text-right' : 'text-left'} text-xs`}>
                       <thead>
                         <tr className="border-b border-gray-100 text-gray-400 text-[11px] font-bold">
-                          <th className="pb-2.5">المنتج</th>
-                          <th className="pb-2.5">السعر</th>
-                          <th className="pb-2.5">المخزون</th>
-                          <th className="pb-2.5">الحالة</th>
-                          <th className="pb-2.5 text-center">الإجراءات</th>
+                          <th className="pb-2.5">{isAr ? 'المنتج' : 'Product'}</th>
+                          <th className="pb-2.5">{isAr ? 'السعر' : 'Price'}</th>
+                          <th className="pb-2.5">{isAr ? 'المخزون' : 'Stock'}</th>
+                          <th className="pb-2.5">{isAr ? 'الحالة' : 'Status'}</th>
+                          <th className="pb-2.5 text-center">{isAr ? 'الإجراءات' : 'Actions'}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-50">
@@ -510,17 +520,19 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                                 </div>
                               </div>
                             </td>
-                            <td className="py-3 font-bold text-slate-900">{typeof p.price === 'number' ? `${p.price.toLocaleString()} ج.م` : p.price}</td>
+                            <td className="py-3 font-bold text-slate-900">
+                              {typeof p.price === 'number' ? `${p.price.toLocaleString()} ${isAr ? 'ج.م' : 'EGP'}` : p.price}
+                            </td>
                             <td className="py-3 font-mono font-bold text-gray-600">{p.stock ?? '∞'}</td>
                             <td className="py-3">
                               <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${p.stock === 0 ? 'bg-red-50 text-red-600 border-red-200' : p.stock && p.stock < 10 ? 'bg-amber-50 text-amber-600 border-amber-200' : 'bg-emerald-50 text-emerald-600 border-emerald-200'}`}>
-                                {p.stock === 0 ? 'نفد المخزون' : p.stock && p.stock < 10 ? 'مخزون منخفض' : 'متاح'}
+                                {p.stock === 0 ? (isAr ? 'نفد المخزون' : 'Out of Stock') : p.stock && p.stock < 10 ? (isAr ? 'مخزون منخفض' : 'Low Stock') : (isAr ? 'متاح' : 'In Stock')}
                               </span>
                             </td>
                             <td className="py-3 text-center">
                               <div className="flex items-center justify-center gap-1 text-gray-400">
-                                <button onClick={() => handleOpenEditProduct(p)} className="p-1 hover:text-slate-700" title="تعديل"><span className="material-symbols-outlined text-[15px]">edit</span></button>
-                                <button onClick={() => handleDeleteProduct(p.id)} className="p-1 hover:text-[#d00000]" title="حذف"><span className="material-symbols-outlined text-[15px]">delete</span></button>
+                                <button onClick={() => handleOpenEditProduct(p)} className="p-1 hover:text-slate-700" title={isAr ? 'تعديل' : 'Edit'}><span className="material-symbols-outlined text-[15px]">edit</span></button>
+                                <button onClick={() => handleDeleteProduct(p.id)} className="p-1 hover:text-[#d00000]" title={isAr ? 'حذف' : 'Delete'}><span className="material-symbols-outlined text-[15px]">delete</span></button>
                               </div>
                             </td>
                           </tr>
@@ -530,15 +542,15 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                   </div>
                 </div>
 
-                {/* CONTENT PERFORMANCE WIDGET (5 Cols - Matching Image 2) */}
+                {/* CONTENT PERFORMANCE WIDGET */}
                 <div className="lg:col-span-5 bg-white rounded-3xl border border-gray-200 p-5 shadow-xs space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
                       <h3 className="text-sm font-black text-slate-900 flex items-center gap-1.5">
                         <span className="material-symbols-outlined text-[17px] text-[#d00000]">leaderboard</span>
-                        <span>أداء المحتوى</span>
+                        <span>{isAr ? 'أداء المحتوى' : 'Content Performance'}</span>
                       </h3>
-                      <p className="text-xs text-gray-500">أفضل الفيديوهات أداءً خلال 7 أيام</p>
+                      <p className="text-xs text-gray-500">{isAr ? 'أفضل الفيديوهات أداءً خلال 7 أيام' : 'Top performing videos (last 7 days)'}</p>
                     </div>
                   </div>
 
@@ -556,16 +568,16 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                               {video.duration}
                             </span>
                           </div>
-                          <div className="text-right">
+                          <div className={isAr ? 'text-right' : 'text-left'}>
                             <h4 className="text-xs font-bold text-slate-900 leading-tight">{video.title}</h4>
                             <div className="flex items-center gap-3 mt-1 text-[10px] text-gray-500">
                               <span className="flex items-center gap-0.5">
                                 <span className="material-symbols-outlined text-[12px]">visibility</span>
-                                <span>{video.views} مشاهدة</span>
+                                <span>{video.views} {isAr ? 'مشاهدة' : 'views'}</span>
                               </span>
                               <span className="flex items-center gap-0.5">
                                 <span className="material-symbols-outlined text-[12px]">shopping_cart</span>
-                                <span>{video.orders} طلب</span>
+                                <span>{video.orders} {isAr ? 'طلب' : 'orders'}</span>
                               </span>
                             </div>
                           </div>
@@ -573,7 +585,7 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
 
                         <div className="flex items-center gap-1">
                           <span className="text-xs font-bold text-emerald-600">{video.growth} ↑</span>
-                          <span className="material-symbols-outlined text-[16px] text-gray-300">chevron_left</span>
+                          <span className="material-symbols-outlined text-[16px] text-gray-300">{isAr ? 'chevron_left' : 'chevron_right'}</span>
                         </div>
                       </div>
                     ))}
@@ -585,8 +597,8 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                       onClick={() => setActiveTab('reels')}
                       className="w-full py-2.5 rounded-xl bg-red-50 text-[#d00000] text-xs font-bold hover:bg-red-100 transition-colors flex items-center justify-center gap-1"
                     >
-                      <span className="material-symbols-outlined text-[16px]">chevron_right</span>
-                      <span>عرض جميع الفيديوهات</span>
+                      <span className="material-symbols-outlined text-[16px]">{isAr ? 'chevron_right' : 'chevron_left'}</span>
+                      <span>{isAr ? 'عرض جميع الفيديوهات' : 'View All Videos'}</span>
                     </button>
                   </div>
                 </div>
@@ -599,8 +611,8 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
             <div className="bg-white rounded-3xl border border-gray-200 p-5 shadow-xs space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-sm font-black text-slate-900">إدارة المنتجات</h3>
-                  <p className="text-xs text-gray-500">أضف وأدر منتجاتك بسهولة</p>
+                  <h3 className="text-sm font-black text-slate-900">{isAr ? 'إدارة المنتجات' : 'Product Management'}</h3>
+                  <p className="text-xs text-gray-500">{isAr ? 'أضف وأدر منتجاتك بسهولة' : 'Add and manage your catalog easily'}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -608,7 +620,7 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                     className="px-3.5 py-2 rounded-xl bg-[#d00000] text-white text-xs font-bold shadow-xs hover:brightness-110 transition-all flex items-center gap-1.5"
                   >
                     <span className="material-symbols-outlined text-[16px]">add</span>
-                    <span>+ إضافة منتج</span>
+                    <span>{isAr ? '+ إضافة منتج' : '+ Add Product'}</span>
                   </button>
                 </div>
               </div>
@@ -618,19 +630,19 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="ابحث في المنتجات..."
+                  placeholder={isAr ? 'ابحث في المنتجات...' : 'Search products...'}
                   className="w-full bg-transparent focus:outline-none text-xs text-slate-800"
                 />
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-right text-xs">
+                <table className={`w-full ${isAr ? 'text-right' : 'text-left'} text-xs`}>
                   <thead>
                     <tr className="border-b border-gray-100 text-gray-400 text-[11px] font-bold">
-                      <th className="pb-2.5">المنتج</th>
-                      <th className="pb-2.5">السعر</th>
-                      <th className="pb-2.5">المخزون</th>
-                      <th className="pb-2.5">الحالة</th>
-                      <th className="pb-2.5 text-center">الإجراءات</th>
+                      <th className="pb-2.5">{isAr ? 'المنتج' : 'Product'}</th>
+                      <th className="pb-2.5">{isAr ? 'السعر' : 'Price'}</th>
+                      <th className="pb-2.5">{isAr ? 'المخزون' : 'Stock'}</th>
+                      <th className="pb-2.5">{isAr ? 'الحالة' : 'Status'}</th>
+                      <th className="pb-2.5 text-center">{isAr ? 'الإجراءات' : 'Actions'}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-50">
@@ -645,17 +657,19 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                             </div>
                           </div>
                         </td>
-                        <td className="py-3 font-bold text-slate-900">{typeof p.price === 'number' ? `${p.price.toLocaleString()} ج.م` : p.price}</td>
+                        <td className="py-3 font-bold text-slate-900">
+                          {typeof p.price === 'number' ? `${p.price.toLocaleString()} ${isAr ? 'ج.م' : 'EGP'}` : p.price}
+                        </td>
                         <td className="py-3 font-mono font-bold text-gray-600">{p.stock ?? '∞'}</td>
                         <td className="py-3">
                           <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${p.stock === 0 ? 'bg-red-50 text-red-600 border-red-200' : p.stock && p.stock < 10 ? 'bg-amber-50 text-amber-600 border-amber-200' : 'bg-emerald-50 text-emerald-600 border-emerald-200'}`}>
-                            {p.stock === 0 ? 'نفد المخزون' : p.stock && p.stock < 10 ? 'مخزون منخفض' : 'متاح'}
+                            {p.stock === 0 ? (isAr ? 'نفد المخزون' : 'Out of Stock') : p.stock && p.stock < 10 ? (isAr ? 'مخزون منخفض' : 'Low Stock') : (isAr ? 'متاح' : 'In Stock')}
                           </span>
                         </td>
                         <td className="py-3 text-center">
                           <div className="flex items-center justify-center gap-1 text-gray-400">
-                            <button onClick={() => handleOpenEditProduct(p)} className="p-1 hover:text-slate-700" title="تعديل"><span className="material-symbols-outlined text-[15px]">edit</span></button>
-                            <button onClick={() => handleDeleteProduct(p.id)} className="p-1 hover:text-[#d00000]" title="حذف"><span className="material-symbols-outlined text-[15px]">delete</span></button>
+                            <button onClick={() => handleOpenEditProduct(p)} className="p-1 hover:text-slate-700" title={isAr ? 'تعديل' : 'Edit'}><span className="material-symbols-outlined text-[15px]">edit</span></button>
+                            <button onClick={() => handleDeleteProduct(p.id)} className="p-1 hover:text-[#d00000]" title={isAr ? 'حذف' : 'Delete'}><span className="material-symbols-outlined text-[15px]">delete</span></button>
                           </div>
                         </td>
                       </tr>
@@ -679,13 +693,13 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                 case 'ready_for_pickup':
                 case 'pending_cod':
                 case 'processing':
-                  return { label: 'قيد التجهيز', color: 'bg-amber-50 text-amber-600 border-amber-200' };
+                  return { label: isAr ? 'قيد التجهيز' : 'Processing', color: 'bg-amber-50 text-amber-600 border-amber-200' };
                 case 'in_transit':
-                  return { label: 'تم الشحن', color: 'bg-blue-50 text-blue-600 border-blue-200' };
+                  return { label: isAr ? 'تم الشحن' : 'In Transit', color: 'bg-blue-50 text-blue-600 border-blue-200' };
                 case 'delivered':
-                  return { label: 'مكتمل التوصيل', color: 'bg-emerald-50 text-emerald-600 border-emerald-200' };
+                  return { label: isAr ? 'مكتمل التوصيل' : 'Delivered', color: 'bg-emerald-50 text-emerald-600 border-emerald-200' };
                 case 'returned':
-                  return { label: 'مرتجع', color: 'bg-red-50 text-red-600 border-red-200' };
+                  return { label: isAr ? 'مرتجع' : 'Returned', color: 'bg-red-50 text-red-600 border-red-200' };
                 default:
                   return { label: status, color: 'bg-gray-50 text-gray-600 border-gray-200' };
               }
@@ -703,8 +717,8 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
               <div className="bg-white rounded-3xl border border-gray-200 p-5 shadow-xs space-y-4 min-h-[400px]">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h3 className="text-sm font-black text-slate-900">إدارة الطلبات وشحن بوسطة</h3>
-                    <p className="text-xs text-gray-500">تابع شحناتك وأوامر الدفع لحظة بلحظة</p>
+                    <h3 className="text-sm font-black text-slate-900">{isAr ? 'إدارة الطلبات وشحن بوسطة' : 'Orders & Bosta Shipping'}</h3>
+                    <p className="text-xs text-gray-500">{isAr ? 'تابع شحناتك وأوامر الدفع لحظة بلحظة' : 'Track shipments and payment orders in real time'}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <select 
@@ -712,10 +726,10 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                       onChange={(e) => setOrderFilter(e.target.value)}
                       className="px-3 py-1.5 rounded-xl border border-gray-200 bg-gray-50 text-xs font-bold text-gray-700 cursor-pointer focus:outline-none"
                     >
-                      <option value="all">كل الحالات</option>
-                      <option value="pending">قيد التجهيز</option>
-                      <option value="shipped">تم الشحن</option>
-                      <option value="completed">مكتمل التوصيل</option>
+                      <option value="all">{isAr ? 'كل الحالات' : 'All Statuses'}</option>
+                      <option value="pending">{isAr ? 'قيد التجهيز' : 'Processing'}</option>
+                      <option value="shipped">{isAr ? 'تم الشحن' : 'In Transit'}</option>
+                      <option value="completed">{isAr ? 'مكتمل التوصيل' : 'Delivered'}</option>
                     </select>
                   </div>
                 </div>
@@ -723,19 +737,19 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                 {filteredOrders.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-12 text-gray-400">
                     <span className="material-symbols-outlined text-4xl mb-2">inbox</span>
-                    <p className="text-xs">لا توجد طلبات بهذه الحالة</p>
+                    <p className="text-xs">{isAr ? 'لا توجد طلبات بهذه الحالة' : 'No orders found for this filter'}</p>
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-right text-xs">
+                    <table className={`w-full ${isAr ? 'text-right' : 'text-left'} text-xs`}>
                       <thead>
                         <tr className="border-b border-gray-100 text-gray-400 text-[11px] font-bold">
-                          <th className="pb-2.5">رقم الطلب / التاريخ</th>
-                          <th className="pb-2.5">العميل</th>
-                          <th className="pb-2.5">المنتج / الكمية</th>
-                          <th className="pb-2.5">الإجمالي</th>
-                          <th className="pb-2.5 w-36">تحديث الحالة</th>
-                          <th className="pb-2.5 text-center w-28">إجراءات سريعة</th>
+                          <th className="pb-2.5">{isAr ? 'رقم الطلب / التاريخ' : 'Order ID / Date'}</th>
+                          <th className="pb-2.5">{isAr ? 'العميل' : 'Customer'}</th>
+                          <th className="pb-2.5">{isAr ? 'المنتج / الكمية' : 'Product / Qty'}</th>
+                          <th className="pb-2.5">{isAr ? 'الإجمالي' : 'Total'}</th>
+                          <th className="pb-2.5 w-36">{isAr ? 'تحديث الحالة' : 'Update Status'}</th>
+                          <th className="pb-2.5 text-center w-28">{isAr ? 'إجراءات سريعة' : 'Quick Actions'}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-50">
@@ -745,16 +759,18 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                             <tr key={o.id} className="hover:bg-gray-50/80 transition-colors">
                               <td className="py-3">
                                 <span className="font-bold text-slate-900 block">{o.id}</span>
-                                <span className="text-[10px] text-gray-400">{o.date || 'مؤخراً'}</span>
+                                <span className="text-[10px] text-gray-400">{o.date || (isAr ? 'مؤخراً' : 'Recently')}</span>
                               </td>
                               <td className="py-3">
-                                <span className="font-bold text-slate-800 block">{o.customerName || 'عميل'}</span>
+                                <span className="font-bold text-slate-800 block">{o.customerName || (isAr ? 'عميل' : 'Customer')}</span>
                                 <span className="text-[10px] text-gray-500 font-mono" dir="ltr">{o.phone || '-'}</span>
                               </td>
                               <td className="py-3 text-gray-600 max-w-[150px] truncate" title={o.productTitle}>
-                                {o.productTitle || 'منتج'} <br/> <span className="text-[10px] text-gray-400">({o.quantity || 1} قطعة)</span>
+                                {o.productTitle || (isAr ? 'منتج' : 'Product')} <br/> <span className="text-[10px] text-gray-400">({o.quantity || 1} {isAr ? 'قطعة' : 'pcs'})</span>
                               </td>
-                              <td className="py-3 font-bold text-[#d00000]">{(Number(o.amount ?? o.total_amount ?? 0)).toLocaleString()} ج.م</td>
+                              <td className="py-3 font-bold text-[#d00000]">
+                                {(Number(o.amount ?? o.total_amount ?? 0)).toLocaleString()} {isAr ? 'ج.م' : 'EGP'}
+                              </td>
                               <td className="py-3">
                                 <div className="flex flex-col gap-1.5">
                                   <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border w-fit ${badge.color}`}>
@@ -771,10 +787,10 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                                       }
                                     }}
                                   >
-                                    <option value="ready_for_pickup">قيد التجهيز</option>
-                                    <option value="in_transit">تم الشحن (بوسطة)</option>
-                                    <option value="delivered">مكتمل التوصيل</option>
-                                    <option value="returned">مرتجع</option>
+                                    <option value="ready_for_pickup">{isAr ? 'قيد التجهيز' : 'Processing'}</option>
+                                    <option value="in_transit">{isAr ? 'تم الشحن (بوسطة)' : 'In Transit (Bosta)'}</option>
+                                    <option value="delivered">{isAr ? 'مكتمل التوصيل' : 'Delivered'}</option>
+                                    <option value="returned">{isAr ? 'مرتجع' : 'Returned'}</option>
                                   </select>
                                 </div>
                               </td>
@@ -783,11 +799,15 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                                   <button
                                     onClick={() => {
                                       const phone = String(o.phone || '').replace(/[^\d+]/g, '');
-                                      const msg = encodeURIComponent(`مرحباً ${o.customerName || ''}، بخصوص طلبك ${o.id} من متجر ${currentMerchant?.name || ''}`);
+                                      const msg = encodeURIComponent(
+                                        isAr
+                                          ? `مرحباً ${o.customerName || ''}، بخصوص طلبك ${o.id} من متجر ${currentMerchant?.name || ''}`
+                                          : `Hello ${o.customerName || ''}, regarding your order ${o.id} from ${currentMerchant?.name || ''}`
+                                      );
                                       window.open(`https://wa.me/${phone.replace(/^\+/, '')}?text=${msg}`, '_blank', 'noopener,noreferrer');
                                     }}
                                     className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center hover:bg-emerald-100 transition-colors"
-                                    title="واتساب العميل"
+                                    title={isAr ? 'واتساب العميل' : 'WhatsApp Customer'}
                                   >
                                     <span className="material-symbols-outlined text-[15px]">chat</span>
                                   </button>
@@ -796,34 +816,34 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                                       const lines = [
                                         `Order: ${o.id}`,
                                         `Store: ${currentMerchant?.name || ''}`,
-                                        `Customer: ${o.customerName || 'عميل'}`,
+                                        `Customer: ${o.customerName || 'Customer'}`,
                                         `Phone: ${o.phone || '-'}`,
                                         `Address: ${o.address || '-'}`,
-                                        `Items: ${o.productTitle || 'منتج'}`,
+                                        `Items: ${o.productTitle || 'Product'}`,
                                         `Total: ${Number(o.amount ?? o.total_amount ?? 0)} EGP`,
                                         `Tracking: ${o.trackingNumber || '-'}`
                                       ];
                                       try {
                                         await navigator.clipboard.writeText(lines.join('\n'));
-                                        alert('تم نسخ تفاصيل الطلب!');
+                                        alert(isAr ? 'تم نسخ تفاصيل الطلب!' : 'Order details copied!');
                                       } catch (e) {}
                                     }}
                                     className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center hover:bg-slate-200 transition-colors"
-                                    title="نسخ بيانات الطلب"
+                                    title={isAr ? 'نسخ بيانات الطلب' : 'Copy Order Details'}
                                   >
                                     <span className="material-symbols-outlined text-[15px]">content_copy</span>
                                   </button>
                                   <button
                                     onClick={() => setActiveInvoiceOrder(o)}
                                     className="w-7 h-7 rounded-lg bg-red-50 text-[#d00000] flex items-center justify-center hover:bg-red-100 transition-colors"
-                                    title="معاينة الفاتورة الضريبية والبوليصة"
+                                    title={isAr ? 'معاينة الفاتورة الضريبية والبوليصة' : 'Preview Invoice & Waybill'}
                                   >
                                     <span className="material-symbols-outlined text-[15px]">receipt_long</span>
                                   </button>
                                   <button
                                     onClick={() => printOrderInvoice(o, currentMerchant)}
                                     className="w-7 h-7 rounded-lg bg-slate-900 text-white flex items-center justify-center hover:bg-black transition-colors"
-                                    title="طباعة المستند الرسمي"
+                                    title={isAr ? 'طباعة المستند الرسمي' : 'Print Official Invoice'}
                                   >
                                     <span className="material-symbols-outlined text-[15px]">print</span>
                                   </button>
@@ -845,13 +865,17 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-base font-black text-slate-900">إدارة المحتوى والوسائط (Content & Media)</h3>
+                    <h3 className="text-base font-black text-slate-900">
+                      {isAr ? 'إدارة المحتوى والوسائط (Content & Media)' : 'Content & Media Studio'}
+                    </h3>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-[#d00000] border border-red-100">
-                      {currentMerchant?.name || 'المتجر'}
+                      {currentMerchant?.name || (isAr ? 'المتجر' : 'Store')}
                     </span>
                   </div>
                   <p className="text-xs text-gray-500 mt-0.5">
-                    استعرض وأدر فيديوهات الريلز 9:16 ومكتبة صور المنتجات الرسمية لمتجرك
+                    {isAr
+                      ? 'استعرض وأدر فيديوهات الريلز 9:16 ومكتبة صور المنتجات الرسمية لمتجرك'
+                      : 'Browse and manage 9:16 Reels videos and official store product media'}
                   </p>
                 </div>
 
@@ -861,7 +885,7 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                     className="px-3.5 py-2 rounded-xl bg-surface-container-low border border-surface-container-high text-slate-800 text-xs font-bold shadow-xs hover:bg-gray-50 transition-all flex items-center gap-1.5"
                   >
                     <span className="material-symbols-outlined text-[16px] text-purple-600">campaign</span>
-                    <span>طلب حملة UGC</span>
+                    <span>{isAr ? 'طلب حملة UGC' : 'Request UGC Campaign'}</span>
                   </button>
 
                   <button
@@ -869,7 +893,7 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                     className="px-3.5 py-2 rounded-xl bg-[#d00000] text-white text-xs font-bold shadow-xs hover:brightness-110 transition-all flex items-center gap-1.5"
                   >
                     <span className="material-symbols-outlined text-[16px]">add_photo_alternate</span>
-                    <span>+ إضافة صور / منتج</span>
+                    <span>{isAr ? '+ إضافة صور / منتج' : '+ Add Media / Product'}</span>
                   </button>
                 </div>
               </div>
@@ -885,7 +909,7 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                   }`}
                 >
                   <span className="material-symbols-outlined text-[17px]">smart_display</span>
-                  <span>فيديوهات الريلز 9:16 ({merchantReel ? 1 : 0})</span>
+                  <span>{isAr ? `فيديوهات الريلز 9:16 (${merchantReel ? 1 : 0})` : `9:16 Reels (${merchantReel ? 1 : 0})`}</span>
                 </button>
 
                 <button
@@ -897,7 +921,7 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                   }`}
                 >
                   <span className="material-symbols-outlined text-[17px]">photo_library</span>
-                  <span>مكتبة الصور والوسائط ({merchantMediaImages.length})</span>
+                  <span>{isAr ? `مكتبة الصور والوسائط (${merchantMediaImages.length})` : `Media Library (${merchantMediaImages.length})`}</span>
                 </button>
               </div>
 
@@ -905,7 +929,7 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
               {copiedMediaUrl && (
                 <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold flex items-center gap-2 animate-fade-in">
                   <span className="material-symbols-outlined text-[16px]">check_circle</span>
-                  <span>تم نسخ الرابط بنجاح: {copiedMediaUrl}</span>
+                  <span>{isAr ? `تم نسخ الرابط بنجاح: ${copiedMediaUrl}` : `Link copied: ${copiedMediaUrl}`}</span>
                 </div>
               )}
 
@@ -926,7 +950,7 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                           />
                           <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white text-[10px] font-bold flex items-center gap-1 pointer-events-none">
                             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span>نشط في الفيد العام</span>
+                            <span>{isAr ? 'نشط في الفيد العام' : 'Live in Feed'}</span>
                           </div>
                         </div>
                       </div>
@@ -955,28 +979,28 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                           {/* Real Performance Metrics */}
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
                             <div className="p-3 bg-white rounded-xl border border-gray-200 text-center">
-                              <span className="text-[10px] text-gray-400 block font-bold">المشاهدات</span>
+                              <span className="text-[10px] text-gray-400 block font-bold">{isAr ? 'المشاهدات' : 'Views'}</span>
                               <span className="text-base font-black text-slate-900">
                                 {merchantReel.views || `${((merchantReel.likes || 1850) * 8.2 / 1000).toFixed(1)}K`}
                               </span>
                             </div>
 
                             <div className="p-3 bg-white rounded-xl border border-gray-200 text-center">
-                              <span className="text-[10px] text-gray-400 block font-bold">الإعجابات</span>
+                              <span className="text-[10px] text-gray-400 block font-bold">{isAr ? 'الإعجابات' : 'Likes'}</span>
                               <span className="text-base font-black text-rose-600">
                                 {(merchantReel.likes || 1850).toLocaleString()}
                               </span>
                             </div>
 
                             <div className="p-3 bg-white rounded-xl border border-gray-200 text-center">
-                              <span className="text-[10px] text-gray-400 block font-bold">التعليقات</span>
+                              <span className="text-[10px] text-gray-400 block font-bold">{isAr ? 'التعليقات' : 'Comments'}</span>
                               <span className="text-base font-black text-slate-900">
                                 {merchantReel.comments || 24}
                               </span>
                             </div>
 
                             <div className="p-3 bg-white rounded-xl border border-gray-200 text-center">
-                              <span className="text-[10px] text-gray-400 block font-bold">الحفظ</span>
+                              <span className="text-[10px] text-gray-400 block font-bold">{isAr ? 'الحفظ' : 'Saves'}</span>
                               <span className="text-base font-black text-amber-600">
                                 {merchantReel.saves || 430}
                               </span>
@@ -993,12 +1017,12 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                                   className="w-12 h-12 rounded-xl object-cover border border-gray-200 shrink-0"
                                 />
                                 <div>
-                                  <span className="text-[10px] text-gray-400 block font-bold">المنتج المربوط بالريلز:</span>
+                                  <span className="text-[10px] text-gray-400 block font-bold">{isAr ? 'المنتج المربوط بالريلز:' : 'Tagged Product:'}</span>
                                   <span className="text-xs font-bold text-slate-900 block leading-tight">
                                     {merchantReel.products[0].title}
                                   </span>
                                   <span className="text-xs font-black text-[#d00000]">
-                                    {merchantReel.products[0].price} ج.م
+                                    {merchantReel.products[0].price} {isAr ? 'ج.م' : 'EGP'}
                                   </span>
                                 </div>
                               </div>
@@ -1007,7 +1031,7 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                                 onClick={() => setActiveTab('shop')}
                                 className="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-slate-700 text-xs font-bold transition-all whitespace-nowrap"
                               >
-                                معاينة بالكتالوج
+                                {isAr ? 'معاينة بالكتالوج' : 'View in Catalog'}
                               </button>
                             </div>
                           )}
@@ -1020,7 +1044,7 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                             className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm"
                           >
                             <span className="material-symbols-outlined text-[16px]">play_circle</span>
-                            <span>معاينة في صفحة الريلز العامة</span>
+                            <span>{isAr ? 'معاينة في صفحة الريلز العامة' : 'Preview in Public Reels'}</span>
                           </button>
 
                           <button
@@ -1033,7 +1057,7 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                             className="px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-slate-700 hover:bg-gray-50 text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs"
                           >
                             <span className="material-symbols-outlined text-[16px]">link</span>
-                            <span>نسخ رابط الفيديو</span>
+                            <span>{isAr ? 'نسخ رابط الفيديو' : 'Copy Video URL'}</span>
                           </button>
                         </div>
                       </div>
@@ -1041,9 +1065,11 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                   ) : (
                     <div className="p-8 text-center bg-gray-50 rounded-2xl border border-dashed border-gray-200 space-y-3">
                       <span className="material-symbols-outlined text-4xl text-gray-400">videocam_off</span>
-                      <h4 className="text-sm font-bold text-slate-800">لا يوجد فيديو ريلز لهذا المتجر حالياً</h4>
+                      <h4 className="text-sm font-bold text-slate-800">{isAr ? 'لا يوجد فيديو ريلز لهذا المتجر حالياً' : 'No Reel Video Yet'}</h4>
                       <p className="text-xs text-gray-500 max-w-sm mx-auto">
-                        قم برفع فيديو عمودي 9:16 لمنتجاتك ليظهر في صفحة الريلز الرئيسية ويكتسب آلاف المشاهدات.
+                        {isAr
+                          ? 'قم برفع فيديو عمودي 9:16 لمنتجاتك ليظهر في صفحة الريلز الرئيسية ويكتسب آلاف المشاهدات.'
+                          : 'Upload a vertical 9:16 product video to appear in the main Reels feed and reach thousands of shoppers.'}
                       </p>
                     </div>
                   )}
@@ -1054,8 +1080,12 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
               {contentSubTab === 'images' && (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between text-xs text-gray-500">
-                    <span>جميع صور المنتجات وهوية المتجر المعروضة للعملاء ({merchantMediaImages.length} ملف)</span>
-                    <span className="text-[11px] font-mono text-emerald-600 font-bold">جاهزة للعرض والشحن ✓</span>
+                    <span>
+                      {isAr
+                        ? `جميع صور المنتجات وهوية المتجر المعروضة للعملاء (${merchantMediaImages.length} ملف)`
+                        : `All store product & brand assets (${merchantMediaImages.length} files)`}
+                    </span>
+                    <span className="text-[11px] font-mono text-emerald-600 font-bold">{isAr ? 'جاهزة للعرض والشحن ✓' : 'Ready for Storefront ✓'}</span>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -1159,7 +1189,7 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                         className="px-3.5 py-1.5 rounded-xl bg-[#d00000] text-white font-bold text-xs hover:brightness-110 flex items-center gap-1 shadow-xs"
                       >
                         <span className="material-symbols-outlined text-[15px]">content_copy</span>
-                        <span>نسخ الرابط المباشر</span>
+                        <span>{isAr ? 'نسخ الرابط المباشر' : 'Copy Direct Link'}</span>
                       </button>
                     </div>
                   </div>
@@ -1195,16 +1225,16 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
               <div className="bg-white rounded-3xl border border-gray-200 p-5 shadow-xs space-y-4 min-h-[400px]">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h3 className="text-sm font-black text-slate-900">إدارة العملاء</h3>
-                    <p className="text-xs text-gray-500">سجل بيانات عملائك وتاريخ طلباتهم</p>
+                    <h3 className="text-sm font-black text-slate-900">{isAr ? 'إدارة العملاء' : 'Customer Management'}</h3>
+                    <p className="text-xs text-gray-500">{isAr ? 'سجل بيانات عملائك وتاريخ طلباتهم' : 'Directory of your buyers and order history'}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="relative">
-                      <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">search</span>
+                      <span className={`material-symbols-outlined absolute ${isAr ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-gray-400 text-[18px]`}>search</span>
                       <input 
                         type="text" 
-                        placeholder="ابحث بالاسم أو رقم الهاتف..." 
-                        className="pl-3 pr-9 py-1.5 rounded-xl border border-gray-200 bg-gray-50 text-xs text-slate-700 focus:outline-none focus:border-[#d00000] focus:ring-1 focus:ring-[#d00000] transition-all w-64"
+                        placeholder={isAr ? 'ابحث بالاسم أو رقم الهاتف...' : 'Search by name or phone...'} 
+                        className={`${isAr ? 'pl-3 pr-9' : 'pr-3 pl-9'} py-1.5 rounded-xl border border-gray-200 bg-gray-50 text-xs text-slate-700 focus:outline-none focus:border-[#d00000] focus:ring-1 focus:ring-[#d00000] transition-all w-64`}
                       />
                     </div>
                   </div>
@@ -1213,18 +1243,18 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                 {uniqueCustomers.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-12 text-gray-400">
                     <span className="material-symbols-outlined text-4xl mb-2">group</span>
-                    <p className="text-xs">لا يوجد عملاء حتى الآن</p>
+                    <p className="text-xs">{isAr ? 'لا يوجد عملاء حتى الآن' : 'No customers yet'}</p>
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-right text-xs">
+                    <table className={`w-full ${isAr ? 'text-right' : 'text-left'} text-xs`}>
                       <thead>
                         <tr className="border-b border-gray-100 text-gray-400 text-[11px] font-bold">
-                          <th className="pb-2.5">اسم العميل</th>
-                          <th className="pb-2.5">رقم الهاتف</th>
-                          <th className="pb-2.5">إجمالي الطلبات</th>
-                          <th className="pb-2.5">إجمالي المدفوعات</th>
-                          <th className="pb-2.5">آخر طلب</th>
+                          <th className="pb-2.5">{isAr ? 'اسم العميل' : 'Customer Name'}</th>
+                          <th className="pb-2.5">{isAr ? 'رقم الهاتف' : 'Phone'}</th>
+                          <th className="pb-2.5">{isAr ? 'إجمالي الطلبات' : 'Total Orders'}</th>
+                          <th className="pb-2.5">{isAr ? 'إجمالي المدفوعات' : 'Total Spent'}</th>
+                          <th className="pb-2.5">{isAr ? 'آخر طلب' : 'Last Order'}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-50">
@@ -1235,8 +1265,8 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                               <span className="text-[10px] text-gray-400">{c.address}</span>
                             </td>
                             <td className="py-3 font-mono text-slate-700" dir="ltr">{c.phone}</td>
-                            <td className="py-3 text-slate-700 font-bold">{c.totalOrders} طلب</td>
-                            <td className="py-3 font-bold text-emerald-600">{(Number(c.totalSpent || 0)).toLocaleString()} ج.م</td>
+                            <td className="py-3 text-slate-700 font-bold">{c.totalOrders} {isAr ? 'طلب' : 'orders'}</td>
+                            <td className="py-3 font-bold text-emerald-600">{(Number(c.totalSpent || 0)).toLocaleString()} {isAr ? 'ج.م' : 'EGP'}</td>
                             <td className="py-3 text-gray-500 text-[11px]">{c.lastOrderDate}</td>
                           </tr>
                         ))}
@@ -1257,68 +1287,68 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
             return (
               <div className="bg-white rounded-3xl border border-gray-200 p-5 shadow-xs space-y-6 min-h-[400px]">
                 <div>
-                  <h3 className="text-sm font-black text-slate-900">التحليلات والأداء</h3>
-                  <p className="text-xs text-gray-500">نظرة شاملة على أداء متجرك خلال الفترة المحددة</p>
+                  <h3 className="text-sm font-black text-slate-900">{isAr ? 'التحليلات والأداء' : 'Analytics & Performance'}</h3>
+                  <p className="text-xs text-gray-500">{isAr ? 'نظرة شاملة على أداء متجرك خلال الفترة المحددة' : 'Comprehensive overview of your store performance'}</p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div className="p-4 rounded-2xl border border-gray-100 bg-gray-50 shadow-xs">
                     <div className="flex items-center justify-between text-gray-500 mb-2">
-                      <span className="text-[11px] font-bold">إجمالي المبيعات</span>
+                      <span className="text-[11px] font-bold">{isAr ? 'إجمالي المبيعات' : 'Total Revenue'}</span>
                       <span className="material-symbols-outlined text-[16px] text-emerald-500">payments</span>
                     </div>
-                    <div className="text-xl font-black text-slate-900">{(Number(totalRevenue || 0)).toLocaleString()} <span className="text-xs font-normal text-gray-500">ج.م</span></div>
+                    <div className="text-xl font-black text-slate-900">{(Number(totalRevenue || 0)).toLocaleString()} <span className="text-xs font-normal text-gray-500">{isAr ? 'ج.م' : 'EGP'}</span></div>
                     <div className="text-[10px] text-emerald-600 font-bold mt-1 flex items-center gap-0.5">
                       <span className="material-symbols-outlined text-[12px]">trending_up</span>
-                      <span>+15% من الشهر الماضي</span>
+                      <span>{isAr ? '+15% من الشهر الماضي' : '+15% vs last month'}</span>
                     </div>
                   </div>
 
                   <div className="p-4 rounded-2xl border border-gray-100 bg-gray-50 shadow-xs">
                     <div className="flex items-center justify-between text-gray-500 mb-2">
-                      <span className="text-[11px] font-bold">عدد الطلبات</span>
+                      <span className="text-[11px] font-bold">{isAr ? 'عدد الطلبات' : 'Order Count'}</span>
                       <span className="material-symbols-outlined text-[16px] text-blue-500">local_shipping</span>
                     </div>
-                    <div className="text-xl font-black text-slate-900">{totalOrders} <span className="text-xs font-normal text-gray-500">طلب</span></div>
+                    <div className="text-xl font-black text-slate-900">{totalOrders} <span className="text-xs font-normal text-gray-500">{isAr ? 'طلب' : 'orders'}</span></div>
                     <div className="text-[10px] text-emerald-600 font-bold mt-1 flex items-center gap-0.5">
                       <span className="material-symbols-outlined text-[12px]">trending_up</span>
-                      <span>+8% من الشهر الماضي</span>
+                      <span>{isAr ? '+8% من الشهر الماضي' : '+8% vs last month'}</span>
                     </div>
                   </div>
 
                   <div className="p-4 rounded-2xl border border-gray-100 bg-gray-50 shadow-xs">
                     <div className="flex items-center justify-between text-gray-500 mb-2">
-                      <span className="text-[11px] font-bold">متوسط قيمة الطلب</span>
+                      <span className="text-[11px] font-bold">{isAr ? 'متوسط قيمة الطلب' : 'Average Order Value'}</span>
                       <span className="material-symbols-outlined text-[16px] text-amber-500">receipt_long</span>
                     </div>
-                    <div className="text-xl font-black text-slate-900">{(Number(avgOrderValue || 0)).toLocaleString()} <span className="text-xs font-normal text-gray-500">ج.م</span></div>
+                    <div className="text-xl font-black text-slate-900">{(Number(avgOrderValue || 0)).toLocaleString()} <span className="text-xs font-normal text-gray-500">{isAr ? 'ج.م' : 'EGP'}</span></div>
                     <div className="text-[10px] text-gray-400 font-bold mt-1 flex items-center gap-0.5">
                       <span className="material-symbols-outlined text-[12px]">trending_flat</span>
-                      <span>ثابت نسبياً</span>
+                      <span>{isAr ? 'ثابت نسبياً' : 'Relatively stable'}</span>
                     </div>
                   </div>
 
                   <div className="p-4 rounded-2xl border border-gray-100 bg-gray-50 shadow-xs">
                     <div className="flex items-center justify-between text-gray-500 mb-2">
-                      <span className="text-[11px] font-bold">معدل التحويل (Conversion)</span>
+                      <span className="text-[11px] font-bold">{isAr ? 'معدل التحويل (Conversion)' : 'Conversion Rate'}</span>
                       <span className="material-symbols-outlined text-[16px] text-purple-500">touch_app</span>
                     </div>
                     <div className="text-xl font-black text-slate-900">{conversionRate}%</div>
                     <div className="text-[10px] text-emerald-600 font-bold mt-1 flex items-center gap-0.5">
                       <span className="material-symbols-outlined text-[12px]">trending_up</span>
-                      <span>+0.2% من الشهر الماضي</span>
+                      <span>{isAr ? '+0.2% من الشهر الماضي' : '+0.2% vs last month'}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Simple CSS Chart */}
                 <div className="p-5 rounded-2xl border border-gray-100 bg-white shadow-xs">
-                  <h4 className="text-xs font-bold text-slate-800 mb-6">المبيعات خلال آخر 7 أيام</h4>
+                  <h4 className="text-xs font-bold text-slate-800 mb-6">{isAr ? 'المبيعات خلال آخر 7 أيام' : 'Sales (Last 7 Days)'}</h4>
                   <div className="h-40 flex items-end justify-between gap-2 px-2">
                     {[35, 60, 45, 80, 55, 90, 70].map((val, i) => (
                       <div key={i} className="flex flex-col items-center flex-1 gap-2 group relative">
                         <div className="absolute -top-8 bg-slate-800 text-white text-[10px] py-0.5 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity">
-                          {val * 100} ج.م
+                          {val * 100} {isAr ? 'ج.م' : 'EGP'}
                         </div>
                         <div className="w-full max-w-[24px] bg-[#d00000]/20 rounded-t-md hover:bg-[#d00000]/40 transition-colors relative">
                           <div className="absolute bottom-0 w-full bg-[#d00000] rounded-t-md" style={{ height: `${val}%` }}></div>
@@ -1488,30 +1518,30 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
               {settingsSavedToast && (
                 <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold flex items-center gap-2 animate-fade-in">
                   <span className="material-symbols-outlined text-[18px]">check_circle</span>
-                  <span>تم حفظ وتحديث إعدادات المتجر وبيانات الهوية بنجاح! 🚀</span>
+                  <span>{isAr ? 'تم حفظ وتحديث إعدادات المتجر وبيانات الهوية بنجاح! 🚀' : 'Store settings and brand identity updated successfully! 🚀'}</span>
                 </div>
               )}
 
               <div className="flex items-center justify-between border-b border-gray-100 pb-4">
                 <div>
-                  <h3 className="text-sm font-black text-slate-900">إعدادات المتجر</h3>
-                  <p className="text-xs text-gray-500">إدارة هويتك وطرق الشحن والدفع</p>
+                  <h3 className="text-sm font-black text-slate-900">{isAr ? 'إعدادات المتجر' : 'Store Settings'}</h3>
+                  <p className="text-xs text-gray-500">{isAr ? 'إدارة هويتك وطرق الشحن والدفع' : 'Manage brand identity, shipping, and payments'}</p>
                 </div>
                 <button 
                   onClick={handleSaveStoreSettings}
                   className="px-4 py-2 bg-[#d00000] text-white text-xs font-bold rounded-xl shadow-xs hover:brightness-110 transition-all flex items-center gap-1.5"
                 >
                   <span className="material-symbols-outlined text-[16px]">save</span>
-                  <span>حفظ التغييرات</span>
+                  <span>{isAr ? 'حفظ التغييرات' : 'Save Changes'}</span>
                 </button>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
-                  <h4 className="text-xs font-bold text-slate-800">البيانات الأساسية</h4>
+                  <h4 className="text-xs font-bold text-slate-800">{isAr ? 'البيانات الأساسية' : 'Basic Details'}</h4>
                   
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-gray-600">اسم المتجر</label>
+                    <label className="text-[11px] font-bold text-gray-600">{isAr ? 'اسم المتجر' : 'Store Name'}</label>
                     <input 
                       type="text" 
                       value={storeNameInput} 
@@ -1521,7 +1551,7 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-gray-600">الرابط الفرعي (Subdomain)</label>
+                    <label className="text-[11px] font-bold text-gray-600">{isAr ? 'الرابط الفرعي (Subdomain)' : 'Subdomain'}</label>
                     <div className="flex items-center">
                       <input 
                         type="text" 
@@ -1535,11 +1565,11 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-gray-600">لوجو المتجر</label>
+                    <label className="text-[11px] font-bold text-gray-600">{isAr ? 'لوجو المتجر' : 'Store Logo'}</label>
                     <div className="flex items-center gap-3 mt-1">
                       <img src={storeLogoInput || currentMerchant?.logo} className="w-12 h-12 rounded-lg border border-gray-200 object-cover" alt="Logo" />
                       <label className="px-3 py-1.5 border border-gray-200 rounded-lg text-xs font-bold text-slate-700 hover:bg-gray-50 cursor-pointer">
-                        <span>تغيير الصورة</span>
+                        <span>{isAr ? 'تغيير الصورة' : 'Change Image'}</span>
                         <input 
                           type="file" 
                           accept="image/*" 
@@ -1559,12 +1589,12 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                 </div>
 
                 <div className="space-y-4">
-                  <h4 className="text-xs font-bold text-slate-800">طرق الدفع والشحن</h4>
+                  <h4 className="text-xs font-bold text-slate-800">{isAr ? 'طرق الدفع والشحن' : 'Payment & Shipping Methods'}</h4>
                   
                   <div className="flex items-center justify-between p-3 rounded-xl border border-gray-100 bg-gray-50">
                     <div>
-                      <div className="text-xs font-bold text-slate-800">الدفع عند الاستلام (COD)</div>
-                      <div className="text-[10px] text-gray-500 mt-0.5">السماح للعملاء بالدفع نقداً عند استلام الشحنة</div>
+                      <div className="text-xs font-bold text-slate-800">{isAr ? 'الدفع عند الاستلام (COD)' : 'Cash on Delivery (COD)'}</div>
+                      <div className="text-[10px] text-gray-500 mt-0.5">{isAr ? 'السماح للعملاء بالدفع نقداً عند استلام الشحنة' : 'Allow customers to pay cash upon delivery'}</div>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
                       <input 
@@ -1579,8 +1609,8 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
 
                   <div className="flex items-center justify-between p-3 rounded-xl border border-gray-100 bg-gray-50">
                     <div>
-                      <div className="text-xs font-bold text-slate-800">تفعيل شحن بوسطة (Bosta)</div>
-                      <div className="text-[10px] text-gray-500 mt-0.5">إنشاء بوالص الشحن تلقائياً عند تأكيد الطلب</div>
+                      <div className="text-xs font-bold text-slate-800">{isAr ? 'تفعيل شحن بوسطة (Bosta)' : 'Enable Bosta Express'}</div>
+                      <div className="text-[10px] text-gray-500 mt-0.5">{isAr ? 'إنشاء بوالص الشحن تلقائياً عند تأكيد الطلب' : 'Automatically generate AWBs upon order confirmation'}</div>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
                       <input 
@@ -1595,8 +1625,8 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
 
                   <div className="flex items-center justify-between p-3 rounded-xl border border-gray-100 bg-gray-50">
                     <div>
-                      <div className="text-xs font-bold text-slate-800">تفعيل الدفع الإلكتروني (Paymob)</div>
-                      <div className="text-[10px] text-gray-500 mt-0.5">قبول البطاقات، فوري، والمحافظ الإلكترونية</div>
+                      <div className="text-xs font-bold text-slate-800">{isAr ? 'تفعيل الدفع الإلكتروني (Paymob)' : 'Enable Online Payments (Paymob)'}</div>
+                      <div className="text-[10px] text-gray-500 mt-0.5">{isAr ? 'قبول البطاقات، فوري، والمحافظ الإلكترونية' : 'Accept cards, Fawry, and mobile wallets'}</div>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
                       <input 

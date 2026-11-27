@@ -179,3 +179,54 @@ Once deployed to Hostinger:
 | **Theme Customization**| Standard EG-Commerce red/slate design | Fully customizable (Luxury Dark, Emerald, Midnight) |
 | **Trust Badges** | Global marketplace policies | Merchant-specific Bosta shipping & return terms |
 | **Shopping Cart** | Multi-vendor combined cart | Focused single-merchant bag & checkout |
+
+---
+
+## 7. Autonomous Subdomain Provisioning on Hostinger (Zero Developer Intervention)
+
+To achieve the true **Shopify-grade automated onboarding experience**, new merchants who register on `egyptian-commerce.com` must have their subdomain automatically created on Hostinger's servers without any manual intervention from developers or administrators.
+
+### A. The End-to-End Registration Flow
+```
+1. Merchant Signs Up in AuthModal
+   │
+2. AuthService creates storeSlug & starter boutique products
+   │
+3. Server executes POST /api/subdomains/provision in background
+   │
+4. Server calls Hostinger REST API:
+   POST https://api.hostinger.com/v1/hosting/websites/egyptian-commerce.com/domains
+   Headers: Authorization: Bearer ${HOSTINGER_API_TOKEN}
+   Body: { "type": "subdomain", "name": storeSlug, "usePublicDirectory": true }
+   │
+5. Hostinger creates VHost & DNS record in ~2 seconds
+   │
+6. Merchant is redirected to their live boutique:
+   - Primary: https://{storeSlug}.egyptian-commerce.com
+   - Immediate Gateway Fallback: https://egyptian-commerce.com/store/{storeSlug}
+```
+
+### B. Enabling Automated Hostinger API Provisioning in hPanel
+
+To activate this automated background provisioner on your live Hostinger deployment:
+
+1. **Generate your Hostinger API Token:**
+   - Log in to your Hostinger hPanel ([hpanel.hostinger.com](https://hpanel.hostinger.com/)).
+   - In the top right corner, click your **Profile icon** → **Account Settings**.
+   - Navigate to the **API Tokens** (or **Access Tokens**) tab.
+   - Click **Create Token**, give it a name (e.g. `EG-Commerce Subdomain Provisioner`), and select permissions (`Hosting: Manage` or `Full Access`).
+   - Copy the generated token string.
+
+2. **Add Token to Hostinger Web App Environment Variables:**
+   - In Hostinger hPanel, navigate to your **Web App** (`egyptian-commerce.com`).
+   - In the left sidebar, click **Environment variables** (right under *Deployments*).
+   - Add a new variable:
+     - **Name:** `HOSTINGER_API_TOKEN`
+     - **Value:** `<paste_your_copied_token>`
+   - Click **Save**.
+
+3. **Verification:**
+   - Any newly registered merchant will now trigger Hostinger's domain provisioning API immediately upon sign-up.
+   - Hostinger registers the subdomain, points it to `public_html`, and provisions SSL certificates automatically.
+   - If a customer visits the link before DNS propagates on their mobile network, the platform's instant gateway seamlessly routes them to the boutique without any 404 or downtime.
+

@@ -848,6 +848,17 @@ export const AuthService = {
       } catch (mErr) {
         console.warn('[AuthService] ⚠️ Merchant backend endpoint unreachable:', mErr?.message);
       }
+
+      // Auto-trigger Hostinger Subdomain Provisioning in background
+      try {
+        apiConfig.safeFetchJson('/api/subdomains/provision', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug: storeSlug, storeName: defaultName })
+        }, 5000).catch(err => {
+          console.warn('[AuthService] Subdomain auto-provision notice:', err?.message);
+        });
+      } catch (provErr) {}
     }
 
     // If creator, save to localStorage

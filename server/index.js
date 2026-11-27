@@ -92,6 +92,53 @@ function generateStoreSlug(name, email, id) {
   return `boutique-${cleanId || 'store'}`;
 }
 
+async function provisionHostingerSubdomain(slug) {
+  const cleanSlug = (slug || '').toLowerCase().trim();
+  if (!cleanSlug) return { success: false, error: 'Empty slug' };
+
+  const token = process.env.HOSTINGER_API_TOKEN || process.env.HOSTINGER_ACCESS_TOKEN;
+  const domain = process.env.HOSTINGER_DOMAIN || 'egyptian-commerce.com';
+
+  if (!token) {
+    console.log(`[Hostinger Auto-Provisioner] ℹ️ Subdomain '${cleanSlug}.${domain}' recorded. (Add HOSTINGER_API_TOKEN in Hostinger hPanel to enable automatic vhost creation).`);
+    return {
+      success: true,
+      status: 'gateway_active',
+      subdomain: `${cleanSlug}.${domain}`,
+      message: 'Subdomain recorded and active on gateway'
+    };
+  }
+
+  try {
+    console.log(`[Hostinger Auto-Provisioner] 🚀 Calling Hostinger API to create '${cleanSlug}.${domain}'...`);
+    const response = await fetch(`https://api.hostinger.com/v1/hosting/websites/${domain}/domains`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({
+        type: 'subdomain',
+        name: cleanSlug,
+        usePublicDirectory: true
+      })
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (response.ok) {
+      console.log(`[Hostinger Auto-Provisioner] ✅ Subdomain '${cleanSlug}.${domain}' successfully provisioned on Hostinger!`);
+      return { success: true, status: 'provisioned', subdomain: `${cleanSlug}.${domain}`, data };
+    } else {
+      console.warn(`[Hostinger Auto-Provisioner] ⚠️ Hostinger API responded with status ${response.status}:`, data);
+      return { success: false, status: 'api_warning', error: data, subdomain: `${cleanSlug}.${domain}` };
+    }
+  } catch (err) {
+    console.warn(`[Hostinger Auto-Provisioner] ⚠️ Hostinger API network error:`, err.message);
+    return { success: false, status: 'network_warning', error: err.message, subdomain: `${cleanSlug}.${domain}` };
+  }
+}
+
 function parseBody(req) {
   return new Promise((resolve) => {
     let raw = '';
@@ -453,6 +500,11 @@ const server = http.createServer(async (req, res) => {
         const updatedMerchants = [newMerchant, ...merchantsStore.filter(m => m.id !== merchantId && m.slug !== slug)];
         writeJsonFile(sharedMerchantsFile, updatedMerchants);
 
+        // Auto-provision Hostinger Subdomain in background
+        provisionHostingerSubdomain(slug).catch(err => {
+          console.warn('[Hostinger Server] Subdomain auto-provision notice:', err.message);
+        });
+
         // Auto-seed starter products in shared_products.json if not already present
         const productsStore = readJsonFile(sharedProductsFile, []);
         const hasProducts = productsStore.some(p => p.merchantId === merchantId || p.merchant_id === merchantId);
@@ -597,6 +649,13 @@ const server = http.createServer(async (req, res) => {
         }
         const updatedMerchants = [newMerchant, ...merchantsStore.filter(m => m.id !== newMerchant.id && m.slug !== newMerchant.slug)];
         writeJsonFile(sharedMerchantsFile, updatedMerchants);
+
+        if (newMerchant.slug) {
+          provisionHostingerSubdomain(newMerchant.slug).catch(err => {
+            console.warn('[Hostinger Server] Subdomain auto-provision notice:', err.message);
+          });
+        }
+
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ success: true, merchant: newMerchant }));
       } catch (err) {
@@ -605,6 +664,26 @@ const server = http.createServer(async (req, res) => {
       }
       return;
     }
+  }
+
+  // 8b. Hostinger API: POST /api/subdomains/provision
+  if (pathname === '/api/subdomains/provision' && req.method === 'POST') {
+    try {
+      const body = await parseBody(req);
+      const slug = (body.slug || body.storeSlug || '').toLowerCase().trim();
+      if (!slug) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Store slug is required' }));
+        return;
+      }
+      const result = await provisionHostingerSubdomain(slug);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: err.message }));
+    }
+    return;
   }
 
   // 9. Hostinger API: GET & POST /api/products

@@ -515,6 +515,27 @@ export function crossDeviceApiPlugin() {
       }
     }
 
+    // 11. POST /api/subdomains/provision (Hostinger Subdomain Auto-Provisioner)
+    if (pathname === '/api/subdomains/provision' && req.method === 'POST') {
+      try {
+        const body = await parseBody(req);
+        const slug = (body.slug || body.storeSlug || '').toLowerCase().trim();
+        const domain = process.env.HOSTINGER_DOMAIN || 'egyptian-commerce.com';
+        console.log(`[CrossDevice API] Subdomain provisioning requested for: ${slug}.${domain}`);
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({
+          success: true,
+          status: 'gateway_active',
+          subdomain: `${slug}.${domain}`,
+          message: 'Subdomain provisioned on local/gateway proxy'
+        }));
+      } catch (err) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: err.message }));
+      }
+      return;
+    }
+
     // Not handled by our custom API
     next();
   };

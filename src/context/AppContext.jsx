@@ -289,6 +289,14 @@ export function AppProvider({ children }) {
   const [language, setLanguage] = useState('ar'); // 'ar' | 'en'
   const [user, setUser] = useState(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authInitialMode, setAuthInitialMode] = useState('login'); // 'login' | 'register'
+  const [authInitialRole, setAuthInitialRole] = useState('buyer'); // 'buyer' | 'merchant' | 'creator'
+
+  const openAuthModal = (targetMode = 'login', targetRole = 'buyer') => {
+    setAuthInitialMode(targetMode);
+    setAuthInitialRole(targetRole);
+    setIsAuthModalOpen(true);
+  };
   const [selectedCategory, setSelectedCategory] = useState(() => {
     if (initialRoute.categorySlug) {
       const match = ProductService.getCategoryBySlug(initialRoute.categorySlug);
@@ -1144,6 +1152,11 @@ export function AppProvider({ children }) {
       updateUserProfile,
       isAuthModalOpen,
       setIsAuthModalOpen,
+      authInitialMode,
+      setAuthInitialMode,
+      authInitialRole,
+      setAuthInitialRole,
+      openAuthModal,
       cartItems,
       setCartItems,
       clearCart,

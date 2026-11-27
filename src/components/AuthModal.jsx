@@ -16,15 +16,26 @@ export default function AuthModal() {
     navigateToMyProfile,
     navigateToProfile,
     setActiveTab,
-    openStorefront
+    openStorefront,
+    authInitialMode,
+    authInitialRole
   } = useApp();
-  const [mode, setMode] = useState('login'); // 'login' or 'register'
+  const [mode, setMode] = useState(authInitialMode || 'login'); // 'login' or 'register'
   
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [name, setName] = useState('');
-  const [selectedRole, setSelectedRole] = useState('buyer');
+  const [selectedRole, setSelectedRole] = useState(authInitialRole || 'buyer');
+
+  // Synchronize modal state whenever opened with specific initial mode or role
+  useEffect(() => {
+    if (isAuthModalOpen) {
+      if (authInitialMode) setMode(authInitialMode);
+      if (authInitialRole) setSelectedRole(authInitialRole);
+      setError('');
+    }
+  }, [isAuthModalOpen, authInitialMode, authInitialRole]);
   
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);

@@ -290,15 +290,15 @@ export const TOUR_DEFINITIONS = {
       {
         id: 'guest_join',
         titleEn: 'Join as Shopper, Merchant or Creator',
-        titleAr: 'انضم إلينا كمتسوق أو تاجر أو صانع محتوى',
-        descEn: 'Create your account in seconds! Shoppers earn instant rewards, merchants get an autonomous Shopify-style store, and creators earn real commissions.',
-        descAr: 'أنشئ حسابك في ثوانٍ! يحصل المتسوقون على مكافآت فورية، ويحصل التجار على متجر متكامل مستقل، ويحقق صناع المحتوى أرباحاً حقيقية.',
+        titleAr: 'انضم إلينا واختر دورك: تاجر، صانع محتوى، أو متسوق',
+        descEn: 'Create your account in seconds! Merchants receive an autonomous Shopify-style boutique with a free subdomain, creators get free sample products and video commissions, and shoppers earn 500 bonus loyalty points.',
+        descAr: 'أنشئ حسابك في ثوانٍ! يحصل التجار على متجر متكامل مستقل فورياً على نطاق فرعي خاص، ويحصل صناع المحتوى على عينات مجانية وعمولات بيع مضمونة، ويحصل المتسوقون على 500 نقطة ولاء ترحيبية فورية.',
         target: '[data-tour="auth-btn"]',
-        actionLabelEn: 'Register Free',
-        actionLabelAr: 'تسجيل حساب مجاني',
+        actionLabelEn: 'Create Free Account',
+        actionLabelAr: 'إنشاء حساب جديد مجاناً',
         actionTab: 'auth',
-        stuckHintEn: 'Click the "Sign In / تسجيل الدخول" button at the top right to get started.',
-        stuckHintAr: 'اضغط على زر "تسجيل الدخول" أعلى الشاشة لإنشاء حسابك وتفعيل ميزاتك الحصرية.'
+        stuckHintEn: 'Click the "Create Free Account" button below or click "Login" in the header to register.',
+        stuckHintAr: 'اضغط على زر "إنشاء حساب جديد مجاناً" بالأسفل أو زر "دخول" أعلى الشاشة لاختيار دورك والبدء فورياً.'
       }
     ]
   }
@@ -339,34 +339,36 @@ export const OnboardingService = {
   /**
    * Retrieve persistent user onboarding state
    */
-  getStoredState(userId = 'guest', role = 'buyer') {
+  getStoredState(userId = 'guest', role = 'guest') {
     if (typeof localStorage === 'undefined') {
-      return { completedTours: {}, currentStepIndex: 0, isDismissed: false };
+      return { completedTours: {}, dismissedTours: {}, currentStepIndex: 0, isDismissed: false };
     }
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { completedTours: {}, currentStepIndex: 0, isDismissed: false };
+      if (!raw) return { completedTours: {}, dismissedTours: {}, currentStepIndex: 0, isDismissed: false };
       const parsed = JSON.parse(raw);
       const userState = parsed[userId] || {};
       return {
         completedTours: userState.completedTours || {},
+        dismissedTours: userState.dismissedTours || {},
         currentStepIndex: userState.currentStepIndex || 0,
         isDismissed: !!userState.isDismissed,
         lastActiveRole: userState.lastActiveRole || role
       };
     } catch (e) {
-      return { completedTours: {}, currentStepIndex: 0, isDismissed: false };
+      return { completedTours: {}, dismissedTours: {}, currentStepIndex: 0, isDismissed: false };
     }
   },
 
   /**
-   * Check if a tour should auto-trigger for this user
+   * Check if a tour should auto-trigger for this user & role
    */
-  shouldAutoStart(userId = 'guest', role = 'buyer') {
+  shouldAutoStart(userId = 'guest', role = 'guest') {
     const state = this.getStoredState(userId, role);
-    const tourKey = (role || 'buyer').toLowerCase();
-    // Auto-start if tour has never been completed or dismissed
-    return !state.completedTours[tourKey] && !state.isDismissed;
+    const tourKey = (role || 'guest').toLowerCase();
+    // Auto-start if THIS role tour has never been completed or dismissed
+    const isThisTourDismissed = state.dismissedTours?.[tourKey] || false;
+    return !state.completedTours[tourKey] && !isThisTourDismissed;
   },
 
   /**
@@ -516,6 +518,7 @@ export const OnboardingService = {
     const tour = this.getTour(role);
 
     this._saveUserProgress(userId, {
+      dismissedTours: { [tour.role]: true },
       isDismissed: true,
       currentStepIndex
     });
@@ -630,6 +633,10 @@ export const OnboardingService = {
         completedTours: {
           ...(current.completedTours || {}),
           ...(updates.completedTours || {})
+        },
+        dismissedTours: {
+          ...(current.dismissedTours || {}),
+          ...(updates.dismissedTours || {})
         },
         updatedAt: new Date().toISOString()
       };

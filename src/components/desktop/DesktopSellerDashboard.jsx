@@ -25,9 +25,11 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
     products, 
     deleteProduct, 
     user,
+    language,
     unreadNotifications,
     refreshNotificationCount
   } = useApp();
+  const isAr = (language || 'ar') === 'ar';
   const [activeNav, setActiveNav] = useState(initialNav);
   const [designMode, setDesignMode] = useState('visual_studio'); // 'visual_studio' | 'quick_settings'
   const [isFullScreenEditor, setIsFullScreenEditor] = useState(false);
@@ -1340,13 +1342,15 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                   </div>
                   <div>
                     <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
-                      <span>استوديو تخصيص واجهة المتجر</span>
+                      <span>{isAr ? 'استوديو تخصيص واجهة المتجر' : 'Storefront Theme Studio'}</span>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        Shopify Experience
+                        {isAr ? 'تجربة متقدمة' : 'Pro Studio'}
                       </span>
                     </h3>
                     <p className="text-[11px] text-gray-500">
-                      صمم متجرك بصرياً، رتب الأقسام، وخصص الألوان والخطوط مع معاينة فورية
+                      {isAr
+                        ? 'صمم متجرك بصرياً، رتب الأقسام، وخصص الألوان والخطوط مع معاينة فورية'
+                        : 'Visually design your store, reorder sections, and customize colors & typography live'}
                     </p>
                   </div>
                 </div>
@@ -1363,7 +1367,7 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                       }`}
                     >
                       <span className="material-symbols-outlined text-[15px]">design_services</span>
-                      <span>محرر الصفحات المرئي</span>
+                      <span>{isAr ? 'محرر الصفحات المرئي' : 'Visual Page Builder'}</span>
                     </button>
                     <button
                       onClick={() => setDesignMode('quick_settings')}
@@ -1374,7 +1378,7 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                       }`}
                     >
                       <span className="material-symbols-outlined text-[15px]">tune</span>
-                      <span>إعدادات الهوية السريعة</span>
+                      <span>{isAr ? 'إعدادات الهوية السريعة' : 'Quick Brand Settings'}</span>
                     </button>
                   </div>
 
@@ -1383,10 +1387,10 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                     <button
                       onClick={() => setIsFullScreenEditor(true)}
                       className="px-3 py-1.5 rounded-xl border border-gray-200 hover:bg-gray-50 text-slate-700 text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs"
-                      title="فتح المحرر في وضع ملء الشاشة الكاملة"
+                      title={isAr ? 'فتح المحرر في وضع ملء الشاشة الكاملة' : 'Open Editor in Fullscreen'}
                     >
                       <span className="material-symbols-outlined text-[16px]">fullscreen</span>
-                      <span>شاشة كاملة</span>
+                      <span>{isAr ? 'شاشة كاملة' : 'Fullscreen'}</span>
                     </button>
                   )}
 
@@ -1399,10 +1403,10 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                       window.open(url, '_blank', 'noopener,noreferrer');
                     }}
                     className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs"
-                    title="فتح المتجر الحي في تبويب جديد"
+                    title={isAr ? 'فتح المتجر الحي في تبويب جديد' : 'Open Live Storefront in New Tab'}
                   >
                     <span className="material-symbols-outlined text-[15px]">open_in_new</span>
-                    <span>معاينة المتجر الحي</span>
+                    <span>{isAr ? 'معاينة المتجر الحي' : 'Live Storefront'}</span>
                   </button>
                 </div>
               </div>
@@ -1413,7 +1417,7 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                   <VisualThemeEditor
                     merchant={currentMerchant}
                     products={merchantProducts}
-                    locale="ar"
+                    locale={language || 'ar'}
                     onSave={async (savedData) => {
                       await ThemeStoreService.saveMerchantTheme(currentMerchant?.slug || currentMerchant?.id, savedData);
                       if (updateMerchant && currentMerchant?.id) {
@@ -1441,21 +1445,23 @@ export default function DesktopSellerDashboard({ initialNav = 'dashboard' }) {
                   <div className="bg-slate-900 border-b border-slate-800 px-4 py-2 flex items-center justify-between text-white text-xs">
                     <div className="flex items-center gap-2">
                       <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                      <span className="font-bold">استوديو الثيمات المباشر • {currentMerchant?.name || 'متجري'}</span>
+                      <span className="font-bold">
+                        {isAr ? 'استوديو الثيمات المباشر' : 'Live Theme Studio'} • {currentMerchant?.name || (isAr ? 'متجري' : 'My Store')}
+                      </span>
                     </div>
                     <button
                       onClick={() => setIsFullScreenEditor(false)}
                       className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1 border border-slate-700"
                     >
                       <span className="material-symbols-outlined text-[16px]">fullscreen_exit</span>
-                      <span>إنهاء ملء الشاشة</span>
+                      <span>{isAr ? 'إنهاء ملء الشاشة' : 'Exit Fullscreen'}</span>
                     </button>
                   </div>
                   <div className="flex-1 overflow-hidden">
                     <VisualThemeEditor
                       merchant={currentMerchant}
                       products={merchantProducts}
-                      locale="ar"
+                      locale={language || 'ar'}
                       onSave={async (savedData) => {
                         await ThemeStoreService.saveMerchantTheme(currentMerchant?.slug || currentMerchant?.id, savedData);
                         if (updateMerchant && currentMerchant?.id) {

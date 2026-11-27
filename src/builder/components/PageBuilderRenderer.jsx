@@ -183,6 +183,7 @@ function TrustMarqueeSection({ section, locale }) {
  * Collections Bento Grid Component
  */
 function CollectionsBentoSection({ section, locale }) {
+  const isAr = locale === 'ar';
   const settings = section.settings || {};
   const items = settings.items || [];
 
@@ -191,10 +192,10 @@ function CollectionsBentoSection({ section, locale }) {
       <div className="max-w-6xl mx-auto space-y-6">
         <div className="text-center max-w-xl mx-auto space-y-2">
           <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            {pickLocaleText(settings.title, locale, 'استكشف التشكيلات')}
+            {pickLocaleText(settings.title, locale, isAr ? 'استكشف التشكيلات' : 'Explore Collections')}
           </h3>
           <p className="text-xs sm:text-sm text-slate-400">
-            {pickLocaleText(settings.subtitle, locale, 'تصاميم مختارة بعناية')}
+            {pickLocaleText(settings.subtitle, locale, isAr ? 'تصاميم مختارة بعناية' : 'Curated Designs')}
           </p>
         </div>
 
@@ -242,6 +243,7 @@ function CollectionsBentoSection({ section, locale }) {
  * Featured Products Section Component
  */
 function FeaturedProductsSection({ section, products, merchant, locale, onProductClick, onAddToCart }) {
+  const isAr = locale === 'ar';
   const settings = section.settings || {};
   const maxItems = Number(settings.maxItems) || 6;
   const storeProds = (products || []).slice(0, maxItems);
@@ -252,21 +254,23 @@ function FeaturedProductsSection({ section, products, merchant, locale, onProduc
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-slate-800 pb-4">
           <div>
             <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-100">
-              {pickLocaleText(settings.title, locale, 'المنتجات المميزة')}
+              {pickLocaleText(settings.title, locale, isAr ? 'المنتجات المميزة' : 'Featured Products')}
             </h3>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              {pickLocaleText(settings.subtitle, locale, 'تشكيلة حصرية من المتجر الرسمي')}
+              {pickLocaleText(settings.subtitle, locale, isAr ? 'تشكيلة حصرية من المتجر الرسمي' : 'Exclusive collection from the official store')}
             </p>
           </div>
           <span className="text-xs text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full self-start sm:self-auto">
-            {storeProds.length} منتجات متاحة
+            {storeProds.length} {isAr ? 'منتجات متاحة' : 'products available'}
           </span>
         </div>
 
         {storeProds.length === 0 ? (
           <div className="py-12 text-center text-slate-500 bg-slate-950 rounded-3xl border border-slate-800 p-8">
             <ShoppingBag className="w-10 h-10 mx-auto text-slate-600 mb-2" />
-            <p className="text-sm font-bold">جاري تحميل المنتجات أو الكتالوج قيد التحديث...</p>
+            <p className="text-sm font-bold">
+              {isAr ? 'جاري تحميل المنتجات أو الكتالوج قيد التحديث...' : 'Loading products or catalog is being updated...'}
+            </p>
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
@@ -286,11 +290,11 @@ function FeaturedProductsSection({ section, products, merchant, locale, onProduc
                   />
                   {prod.originalPrice > prod.price && (
                     <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-600 text-white">
-                      خصم {Math.round(((prod.originalPrice - prod.price) / prod.originalPrice) * 100)}%
+                      {isAr ? 'خصم' : 'Save'} {Math.round(((prod.originalPrice - prod.price) / prod.originalPrice) * 100)}%
                     </span>
                   )}
                   <span className="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-black/60 backdrop-blur-md text-emerald-300 border border-white/10">
-                    بوسطة ٢٤-٤٨ س
+                    {isAr ? 'بوسطة ٢٤-٤٨ س' : 'Bosta 24-48h'}
                   </span>
                 </div>
 
@@ -311,11 +315,11 @@ function FeaturedProductsSection({ section, products, merchant, locale, onProduc
                     <div>
                       <div className="flex items-baseline gap-1.5">
                         <span className="text-base sm:text-lg font-black text-emerald-400">
-                          {prod.price || prod.sale_price || prod.base_price} ج.م
+                          {prod.price || prod.sale_price || prod.base_price} {isAr ? 'ج.م' : 'EGP'}
                         </span>
                         {prod.originalPrice > prod.price && (
                           <span className="text-[11px] text-slate-500 line-through">
-                            {prod.originalPrice} ج.م
+                            {prod.originalPrice} {isAr ? 'ج.م' : 'EGP'}
                           </span>
                         )}
                       </div>
@@ -325,10 +329,10 @@ function FeaturedProductsSection({ section, products, merchant, locale, onProduc
                       type="button"
                       onClick={() => onAddToCart && onAddToCart(prod)}
                       className="p-2 sm:px-3 sm:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shrink-0 cursor-pointer"
-                      title="إضافة للسلة"
+                      title={isAr ? 'إضافة للسلة' : 'Add to Cart'}
                     >
                       <ShoppingBag className="w-4 h-4" />
-                      <span className="hidden sm:inline">أضف للسلة</span>
+                      <span className="hidden sm:inline">{isAr ? 'أضف للسلة' : 'Add to Cart'}</span>
                     </button>
                   </div>
                 </div>
@@ -396,7 +400,7 @@ function FaqAccordionSection({ section, locale }) {
       <div className="max-w-3xl mx-auto space-y-6">
         <div className="text-center space-y-2">
           <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            {pickLocaleText(settings.title, locale, 'الأسئلة الشائعة')}
+            {pickLocaleText(settings.title, locale, locale === 'ar' ? 'الأسئلة الشائعة' : 'Frequently Asked Questions')}
           </h3>
           <p className="text-xs sm:text-sm text-slate-400">
             {pickLocaleText(settings.subtitle, locale)}
@@ -480,7 +484,7 @@ export default function PageBuilderRenderer({
               <div className="absolute top-2 left-2 z-30 pointer-events-none flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900/90 text-emerald-300 text-[10px] font-mono font-bold border border-emerald-500/40 backdrop-blur-md shadow-md">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                 <span>{pickLocaleText(section.name, locale, section.type)}</span>
-                {!section.visible && <span className="text-amber-400">(مخفي)</span>}
+                {!section.visible && <span className="text-amber-400">{locale === 'ar' ? '(مخفي)' : '(Hidden)'}</span>}
               </div>
             )}
 

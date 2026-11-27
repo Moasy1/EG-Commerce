@@ -19,8 +19,10 @@ export default function MerchantStorefront() {
     openQuickBuy,
     totalCartCount,
     user,
+    language,
     navigateToProfile
   } = useApp();
+  const isAr = (language || 'ar') === 'ar';
 
   const canManageStore = user && (user.role === 'superadmin' || user.role === 'admin' || user.role === 'merchant');
 
@@ -710,7 +712,7 @@ export default function MerchantStorefront() {
                   theme={builderData.theme || {}}
                   merchant={currentMerchant}
                   products={merchantProducts}
-                  locale="ar"
+                  locale={language || 'ar'}
                   onAddToCart={(p) => {
                     if (openQuickBuy) {
                       openQuickBuy(p);
@@ -1716,16 +1718,18 @@ export default function MerchantStorefront() {
 
       {/* 10. Store Owner Quick Theme Studio Launcher */}
       {canManageStore && (
-        <aside aria-label="تخصيص ثيم المتجر" className="fixed bottom-6 right-6 z-40 animate-fade-in">
+        <aside aria-label={isAr ? 'تخصيص ثيم المتجر' : 'Customize Store Theme'} className="fixed bottom-6 right-6 z-40 animate-fade-in">
           <button
             onClick={() => setActiveTab('merchant')}
             className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-950/90 hover:bg-black text-white border border-emerald-500/50 shadow-2xl backdrop-blur-md transition-all hover:scale-105 active:scale-95 group cursor-pointer"
-            title="تخصيص المتجر في استوديو الثيمات المتقدم"
+            title={isAr ? 'تخصيص المتجر في استوديو الثيمات المتقدم' : 'Customize Store in Theme Studio'}
           >
             <span className="w-2 h-2 rounded-full bg-emerald-400 group-hover:animate-ping" />
             <span className="material-symbols-outlined text-emerald-400 text-[18px]">palette</span>
-            <span className="text-xs font-bold hidden sm:inline">تخصيص المتجر (Theme Studio)</span>
-            <span className="text-xs font-bold sm:hidden">تخصيص</span>
+            <span className="text-xs font-bold hidden sm:inline">
+              {isAr ? 'تخصيص المتجر (Theme Studio)' : 'Customize Store (Theme Studio)'}
+            </span>
+            <span className="text-xs font-bold sm:hidden">{isAr ? 'تخصيص' : 'Studio'}</span>
           </button>
         </aside>
       )}

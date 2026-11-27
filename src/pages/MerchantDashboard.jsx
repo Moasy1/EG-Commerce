@@ -242,11 +242,11 @@ export default function MerchantDashboard() {
                 setDesktopNav('storefront_design');
               }}
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold transition-all shadow-xs"
-              title="تخصيص واجهة المتجر واستوديو الثيمات (Shopify Theme Studio)"
+              title={isAr ? 'تخصيص واجهة المتجر واستوديو الثيمات' : 'Customize Storefront & Theme Studio'}
             >
               <span className="material-symbols-outlined text-[16px]">palette</span>
-              <span className="hidden sm:inline">استوديو الثيمات</span>
-              <span className="sm:hidden">الثيم</span>
+              <span className="hidden sm:inline">{isAr ? 'استوديو الثيمات' : 'Theme Studio'}</span>
+              <span className="sm:hidden">{isAr ? 'الثيم' : 'Theme'}</span>
             </button>
 
             <button
